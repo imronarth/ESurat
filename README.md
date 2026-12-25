@@ -87,3 +87,37 @@ podman-compose --profile test run --rm test vendor/bin/phpunit --no-coverage tes
 
 ESurat database tests seed accounts with `UsersSeeder` inside a transaction
 and roll back the fixtures after each test. The SPK detail record is synthetic.
+
+## Document refactor
+
+[The design](docs/superpowers/specs/2026-12-25-esurat-refactor-design.md)
+describes the rollout. The application currently uses the shared controller
+for Berita Acara in all three divisions. The other seven document types retain
+their controllers until the production numbering baseline is available.
+
+- `app/Config/Documents.php` defines prefixes, organisation IDs, labels, tables,
+  and folder mappings. `Routes.php` and `Filters.php` use the same registry.
+- `Documents`, `DocumentModel`, and `DocumentNumber` implement BA. Number
+  allocation locks the division row on MariaDB. Backdated inserts and any
+  suffix changes share a transaction. The existing URLs still work.
+- `app/Validation` contains form rules. On failed validation, redirected forms
+  read errors through `FormErrors` and the field helpers. AJAX modals return JSON.
+- `Backup`, `Clear`, and `Excel` handle the admin pages. The PDF archive uses
+  relative paths. Excel downloads contain eight workbooks per division.
+  Older POST aliases remain available for one release. Document cancellation
+  and file removal require POST after a confirmation page.
+- The dashboard counts registered uploads. The delete preview counts files
+  present on disk. A failed file removal after commit is logged and reported.
+- The reconstructed schema lacks the SP3 recipient organisation with
+  `id_bo = 4`. The SP3 forms show a warning until that reference is available.
+  The test suite creates a temporary recipient.
+
+### Extending the registry
+
+Before routing a type to the shared controller, capture its number and date
+rules, schema casing, division fields, file locations and workbook examples.
+Add the type to the registry and update its queries, validations, views and
+export columns. Cover each division with list, create, import, edit, cancel,
+file removal and export tests. Check the existing URLs and workbook output
+before retiring the previous controller. Keep synthetic fixtures labelled
+until checked against an anonymized production baseline.

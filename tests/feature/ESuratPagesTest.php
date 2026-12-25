@@ -35,6 +35,27 @@ final class ESuratPagesTest extends ESuratTestCase
         $this->checkPage('user1', $path, $title);
     }
 
+    /** @dataProvider documentLists */
+    public function testCreatePage(string $path, string $title): void
+    {
+        if (strpos($path, 'sp_') === 0) {
+            // Invented, not observed. SP3 expects a fourth organisation as its recipient.
+            $this->db->table('bagan_org')->insert([
+                'id_bo' => 4, 'nama_bagan' => 'Test recipient', 'kode_bagan' => 'TEST',
+            ]);
+        }
+        $result = $this->withSession($this->account('user1'))->get($path . '/create');
+        $result->assertStatus(200);
+        $result->assertSeeElement('form');
+        $this->assertStringContainsString('name="' . csrf_token() . '"', $result->getBody());
+    }
+
+    public function testMissingSp3RecipientShowsWarning(): void
+    {
+        $this->withSession($this->account('user1'))->get('sp_smit/create')
+            ->assertSee('Bagan organisasi pengirim atau penerima SP3 belum tersedia');
+    }
+
     public function adminPages(): array
     {
         return [

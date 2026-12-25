@@ -10,6 +10,9 @@
                     <h3 class="box-title"><b>Form Tambah Surat Proses Permintaan Pembayaran Back Date</b></h3>
                     <p class="help-block"><b>Input dengan tanda <span style="color: red;">*</span> wajib diisi</b></p>
                 </div>
+                <?php if (!isset($bag_org[1])) : ?>
+                    <div class="alert alert-warning">Bagan organisasi pengirim atau penerima SP3 belum tersedia. Hubungi administrator.</div>
+                <?php else : ?>
                 <!-- form start -->
                 <form action="<?= site_url('sp_itbusol/savebd'); ?>" method="POST" enctype="multipart/form-data" class="form-horizontal">
                     <?= csrf_field(); ?>
@@ -191,6 +194,7 @@
                         </div>
                     </div>
                 </form>
+                <?php endif; ?>
             </div>
             <!-- /.box -->
         </div>
