@@ -25,6 +25,7 @@ final class Documents
 
     // Only types with a verified shared workflow are routed to Documents.
     public const WORKFLOWS = [
+        'fpsti' => [8, 'TemplateFPSTI.xlsx'],
         'pks' => [7, 'TemplatePerjanjianKerjasama.xlsx'],
         'pc' => [6, 'TemplateProjectCharter.xlsx'],
         'wo' => [5, 'TemplateWorkOrder.xlsx'],

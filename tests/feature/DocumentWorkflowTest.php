@@ -17,6 +17,7 @@ final class DocumentWorkflowTest extends ESuratTestCase
     use FeatureTestTrait;
 
     private const CASES = [
+        'fpsti' => ['fpsti', 'pihakpertama', 8, '', 'pihakkedua'],
         'pks' => ['pks', 'pihakpertama', 7, '', 'pihakkedua'],
         'pc' => ['project_charter', 'pihakpertama', 6, '', 'pihakkedua'],
         'wo' => ['work_order', 'pihakpertama', 5, '', 'pihakkedua'],
