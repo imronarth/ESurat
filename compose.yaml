@@ -19,6 +19,17 @@ services:
       db:
         condition: service_healthy
 
+  test:
+    profiles: ["test"]
+    build:
+      context: .
+      target: test
+    environment:
+      CI_ENVIRONMENT: testing
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: docker.io/library/mariadb:10.6
     environment:

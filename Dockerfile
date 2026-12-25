@@ -1,6 +1,6 @@
 FROM docker.io/library/composer:2.2 AS composer_stage
 
-FROM php:7.4-apache-bullseye
+FROM php:7.4-apache-bullseye AS base
 
 # Bullseye's package repositories have moved to the Debian archive.
 RUN printf '%s\n' \
@@ -19,6 +19,14 @@ RUN printf '%s\n' \
 WORKDIR /var/www/html
 COPY --from=composer_stage /usr/bin/composer /usr/local/bin/composer
 COPY . .
+
+FROM base AS test
+RUN composer install --no-interaction --no-scripts --prefer-dist \
+    && composer check-platform-reqs \
+    && mkdir -p public/doc writable/cache writable/debugbar writable/logs writable/session writable/uploads
+CMD ["vendor/bin/phpunit", "--no-coverage"]
+
+FROM base AS app
 RUN composer install --no-dev --no-interaction --no-scripts --prefer-dist \
     && composer check-platform-reqs --no-dev \
     && mkdir -p public/doc writable/cache writable/debugbar writable/logs writable/session writable/uploads \

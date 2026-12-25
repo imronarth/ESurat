@@ -49,3 +49,41 @@ You need Podman, `podman-compose`, and Nginx. The hostname setup requires `sudo`
 - **Nginx welcome page** — Check that Nginx loaded the `esurat.local` site and that you opened `http://esurat.local`.
 - **502 Bad Gateway** — Run `podman-compose ps` and `podman-compose logs app db`. The app needs to be running on host port `8080`.
 - **Database tables missing** — The schema runs only when MariaDB initializes a new database volume. Check `podman-compose logs db` before making any changes to an existing volume.
+
+## Run the test suite
+
+The test image includes PHPUnit and runs with PHP 7.4 and `CI_ENVIRONMENT=testing`.
+The `tests` connection uses a separate MariaDB account restricted to `newsurat_test`.
+A fresh database volume runs [the test database initializer](docker/db/02-test-db.sql)
+automatically. It reuses the application schema and reference data.
+
+Start MariaDB and wait for the health check to pass.
+
+```sh
+podman-compose up -d db
+podman-compose ps
+```
+
+If your local volume predates the test service and `newsurat_test` is absent,
+run this once. Keep the existing volume.
+
+```sh
+podman-compose exec db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" < /docker-entrypoint-initdb.d/02-test-db.sql'
+```
+
+Build and run the suite from the project root. Rebuild after changing code
+because the image contains a copy of the source.
+
+```sh
+podman-compose --profile test build test
+podman-compose --profile test run --rm test
+```
+
+To run only the document page checks, use the following command.
+
+```sh
+podman-compose --profile test run --rm test vendor/bin/phpunit --no-coverage tests/feature/ESuratPagesTest.php
+```
+
+ESurat database tests seed accounts with `UsersSeeder` inside a transaction
+and roll back the fixtures after each test. The SPK detail record is synthetic.
