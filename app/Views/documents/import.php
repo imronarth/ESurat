@@ -7,7 +7,7 @@
             <div class="box box-primary mt-0">
                 <!-- /.box-header -->
                 <div class="box-header with-border">
-                    <h3 class="box-title"><b>Form Multiple Add Berita Acara</b></h3>
+                    <h3 class="box-title"><b>Form Multiple Add <?= esc($label) ?></b></h3>
                     <p>Template Excel <a href="<?= site_url($prefix . '/template_excel'); ?>">Download disini</a></p>
                 </div>
                 <div class="flash-kosong" data-flashdata="<?= session()->getFlashdata('error'); ?>"></div>

@@ -7,11 +7,11 @@
             <div class="box box-primary mt-0">
                 <!-- /.box-header -->
                 <div class="box-header with-border">
-                    <h3 class="box-title"><b>Form Ubah Berita Acara</b></h3>
+                    <h3 class="box-title"><b>Form Ubah <?= esc($label) ?></b></h3>
                     <p class="help-block"><b>Input dengan tanda <span style="color: red;">*</span> wajib diisi</b></p>
                 </div>
                 <!-- form start -->
-                <form action="<?= site_url($prefix . '/update/' . $berita['No_Surat']); ?>" method="POST" enctype="multipart/form-data" class="form-horizontal">
+                <form action="<?= site_url($prefix . '/update/' . $berita['no_surat']); ?>" method="POST" enctype="multipart/form-data" class="form-horizontal">
                     <?= csrf_field(); ?>
                     <!-- input text -->
                     <div class="box-body">
@@ -23,7 +23,7 @@
                         <div class="form-group <?= ($validation->hasError('no_surat')) ? 'has-error' : ''; ?>">
                             <label for="no_surat" class="col-sm-2 col-form-label">No Surat<span style="color: red;">*</span></label>
                             <div class="col-sm-10">
-                                <input maxlength="40" type="text" class="form-control" id="no_surat" name="no_surat" value="<?= old('no_surat', esc($berita['No_Surat'] ?? '')); ?>">
+                                <input maxlength="40" type="text" class="form-control" id="no_surat" name="no_surat" value="<?= old('no_surat', esc($berita['no_surat'] ?? '')); ?>">
                                 <div class="invalid-feedback help-block">
                                     <?= $validation->getError('no_surat'); ?>
                                 </div>
@@ -34,36 +34,21 @@
                         <div class="form-group <?= ($validation->hasError('tanggal')) ? 'has-error' : ''; ?>">
                             <label for="tanggal" class="col-sm-2 col-form-label">Tanggal<span style="color: red;">*</span></label>
                             <div class="col-sm-10">
-                                <input type="date" class="form-control" id="tanggal" name="tanggal" value="<?= old('tanggal', esc($berita['Tanggal'] ?? '')); ?>">
+                                <input type="date" class="form-control" id="tanggal" name="tanggal" value="<?= old('tanggal', esc($berita['tanggal'] ?? '')); ?>">
                                 <div class="invalid-feedback help-block">
                                     <?= $validation->getError('tanggal'); ?>
                                 </div>
                             </div>
                         </div>
-                        <!-- pihak pertama -->
-                        <div class="form-group">
-                            <label for="pihakpertama" class="col-sm-2 col-form-label">Pihak Pertama<span style="color: red;">*</span></label>
-                            <div class="col-sm-10">
-                                <input maxlength="50" type="text" class="form-control" name="pihakpertama" value="<?= old('pihakpertama', esc($berita['pihak_nama'] ?? '')); ?>" readonly>
-                                <div class="invalid-feedback help-block">
-                                </div>
-                            </div>
-                        </div>
-                        <!-- pihak kedua -->
-                        <div class="form-group <?= $validation->getError('pihakkedua') ? 'has-error' : ''; ?>">
-                            <label for="pihakkedua" class="col-sm-2 col-form-label">Pihak Kedua<span style="color: red;">*</span></label>
-                            <div class="col-sm-10">
-                                <input maxlength="50" type="text" class="form-control" id="pihakkedua" name="pihakkedua" value="<?= old('pihakkedua', esc($berita['PihakKedua'] ?? '')); ?>">
-                                <div class="invalid-feedback help-block">
-                                    <?= $validation->getError('pihakkedua'); ?>
-                                </div>
-                            </div>
-                        </div>
+                        <?= field_text('pihakpertama', ['label' => $senderLabel, 'readonly' => 'readonly',
+                            'value' => $berita[$sender] ?? $namapihak1['nama_bagan'] ?? '']) ?>
+                        <?= field_text($recipient, ['label' => $recipientLabel, 'maxlength' => 50, 'required' => true,
+                            'value' => $berita[$recipient] ?? '']) ?>
                         <!-- perihal -->
                         <div class="form-group <?= ($validation->hasError('perihal')) ? 'has-error' : ''; ?>">
                             <label for="perihal" class="col-sm-2 col-form-label">Perihal<span style="color: red;">*</span></label>
                             <div class="col-sm-10">
-                                <input maxlength="300" type="text" class="form-control" name="perihal" value="<?= old('perihal', esc($berita['Perihal'] ?? '')); ?>">
+                                <input maxlength="300" type="text" class="form-control" name="perihal" value="<?= old('perihal', esc($berita['perihal'] ?? '')); ?>">
                                 <div class="invalid-feedback help-block">
                                     <?= $validation->getError('perihal'); ?>
                                 </div>
@@ -88,14 +73,14 @@
                         <div class="form-group">
                             <label for="lampiran" class="col-sm-2 col-form-label">Lampiran</label>
                             <div class="col-sm-10">
-                                <textarea maxlength="400" name="lampiran" id="lampiran" cols="40" rows="3" class="form-control" style="resize:none"><?= old('lampiran', esc($berita['Lampiran'] ?? '')); ?></textarea>
+                                <textarea maxlength="400" name="lampiran" id="lampiran" cols="40" rows="3" class="form-control" style="resize:none"><?= old('lampiran', esc($berita['lampiran'] ?? '')); ?></textarea>
                             </div>
                         </div>
                         <!-- Keterangan -->
                         <div class="form-group">
                             <label for="keterangan" class="col-sm-2 col-form-label">Keterangan</label>
                             <div class="col-sm-10">
-                                <textarea maxlength="400" name="keterangan" id="keterangan" cols="40" rows="3" class="form-control" style="resize:none"><?= old('keterangan', esc($berita['Keterangan'] ?? '')); ?></textarea>
+                                <textarea maxlength="400" name="keterangan" id="keterangan" cols="40" rows="3" class="form-control" style="resize:none"><?= old('keterangan', esc($berita['keterangan'] ?? '')); ?></textarea>
                             </div>
                         </div>
                         <!-- dokumen -->

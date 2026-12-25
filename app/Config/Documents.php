@@ -23,6 +23,12 @@ final class Documents
         'fpsti' => ['Permintaan Sarana TI', 'fpsti', 'PihakPertama'],
     ];
 
+    // Only types with a verified shared workflow are routed to Documents.
+    public const WORKFLOWS = [
+        'ba' => [1, 'TemplateBeritaAcara.xlsx'],
+        'nr' => [2, 'TemplateNotulenRapat.xlsx'],
+    ];
+
     public $prefixes = [];
 
     public function __construct()

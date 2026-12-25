@@ -89,13 +89,13 @@ foreach (config('Documents')->prefixes as $prefix => $doc) {
     $routes->post("dokumen/$legacy", "Backup::download/$division/$type");
     $routes->post("clear/$legacy", "Clear::delete/$division/$type");
 
-    $controller = $type === 'ba' ? 'Documents' : ucfirst($prefix);
+    $controller = isset(\Config\Documents::WORKFLOWS[$type]) ? 'Documents' : ucfirst($prefix);
     $routes->get("$prefix/index", $controller . '::index');
     $routes->get($prefix, $controller . '::index');
     foreach (['ajaxDataTables', 'ajaxDatatables', 'create', 'createbd', 'multiple', 'viewExcel'] as $action) {
         $routes->get("$prefix/$action", $controller . '::' . $action);
     }
-    $routes->get("$prefix/template_excel", ($type === 'ba' ? 'Documents' : ucfirst($type) . '_smit') . '::template_excel');
+    $routes->get("$prefix/template_excel", (isset(\Config\Documents::WORKFLOWS[$type]) ? 'Documents' : ucfirst($type) . '_smit') . '::template_excel');
     foreach (['save', 'savebd', 'save_multiple', 'excel'] as $action) {
         $routes->post("$prefix/$action", $controller . '::' . $action);
     }

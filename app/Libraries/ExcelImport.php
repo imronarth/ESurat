@@ -8,7 +8,7 @@ use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 
 final class ExcelImport
 {
-    public function read(\CodeIgniter\HTTP\Files\UploadedFile $file, ?string $minimum): array
+    public function read(\CodeIgniter\HTTP\Files\UploadedFile $file, ?string $minimum, string $type = 'ba'): array
     {
         $reader = strtolower($file->getClientExtension()) === 'xls' ? new Xls() : new Xlsx();
         $book = $reader->load($file->getTempName());
@@ -36,7 +36,7 @@ final class ExcelImport
                 throw new \DomainException('Terdapat Tanggal Yang Backdate');
             }
             $rows[] = [
-                'tanggal' => $day, 'pihakkedua' => $cells[1], 'perihal' => $cells[2],
+                'tanggal' => $day, ($type === 'nr' ? 'ditujukan' : 'pihakkedua') => $cells[1], 'perihal' => $cells[2],
                 'pic' => $cells[3], 'lampiran' => $cells[4] ?? null, 'keterangan' => $cells[5] ?? null,
             ];
         }

@@ -4,8 +4,8 @@
             <div class="box">
                 <div class="box-header">
                     <div class="pull-left">
-                        <a title="Tambah Berita Acara" href="<?= site_url($prefix . '/create'); ?>" class="btn btn-primary"><i class="fa fa-plus"></i> Tambah Berita Acara</a>
-                        <a title="Tambah Banyak Berita Acara" class="btn bg-aqua-active" href="<?= site_url($prefix . '/multiple'); ?>"><i class="fa fa-plus"></i> Tambah Banyak Data</a>
+                        <a title="Tambah <?= esc($label) ?>" href="<?= site_url($prefix . '/create'); ?>" class="btn btn-primary"><i class="fa fa-plus"></i> Tambah <?= esc($label) ?></a>
+                        <a title="Tambah Banyak <?= esc($label) ?>" class="btn bg-aqua-active" href="<?= site_url($prefix . '/multiple'); ?>"><i class="fa fa-plus"></i> Tambah Banyak Data</a>
                         <?php if (!empty($min_date['Tanggal'])) : ?>
                             <a title="Tambah Data Back Date" class="btn bg-light-blue-gradient" href="<?= site_url($prefix . '/createbd'); ?>"><i class="fa fa-plus"></i> Tambah Data BackDate</a>
                         <?php endif; ?>
@@ -45,8 +45,8 @@
                             <tr class="table-primary">
                                 <th scope="col" style="width: 134px;">No Surat</th>
                                 <th scope="col" style="width: 100px;">Tanggal</th>
-                                <th scope="col" style="width: 150px;">Pihak Pertama</th>
-                                    <th scope="col">Pihak Kedua</th>
+                                <th scope="col" style="width: 150px;"><?= esc($senderLabel) ?></th>
+                                    <th scope="col"><?= esc($recipientLabel) ?></th>
                                     <th scope="col">Perihal</th>
                                     <th scope="col" style="width: 120px;">PIC</th>
                                     <th style="width: 130px;background-color: #FFAC1C;">Aksi</th>
@@ -92,10 +92,10 @@
                     data: 'Tanggal'
                 },
                 {
-                    data: 'pihak_nama'
+                    data: <?= json_encode($sender) ?>
                 },
                 {
-                    data: 'PihakKedua',
+                    data: <?= json_encode($recipient === 'ditujukan' ? 'Ditujukan' : 'PihakKedua') ?>,
                 },
                 {
                     data: 'Perihal',

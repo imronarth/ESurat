@@ -4,9 +4,9 @@ namespace App\Validation;
 
 final class DocumentRequest
 {
-    public static function create(): array
+    public static function create(string $type = 'ba'): array
     {
-        return [
+        $rules = [
             'tanggal' => [
                 'rules' => config('Validation')->date['rules'],
                 'errors' => [
@@ -40,6 +40,11 @@ final class DocumentRequest
                 ]
             ]
         ];
+        if ($type === 'nr') {
+            unset($rules['pihakkedua']);
+            $rules['ditujukan'] = ['rules' => 'required', 'errors' => ['required' => 'Ditujukan Harus Diisi']];
+        }
+        return $rules;
     }
 
     public static function export(): array
@@ -60,29 +65,21 @@ final class DocumentRequest
         ];
     }
 
-    public static function update(): array
+    public static function update(string $type = 'ba'): array
     {
-        return [
-            'no_surat' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'No Surat Harus Diisi'
-                ]
-            ],
-        ] + self::create();
+        return ['no_surat' => [
+            'rules' => 'required',
+            'errors' => ['required' => 'No Surat Harus Diisi'],
+        ]] + self::create($type);
     }
 
-    public static function renumber(): array
+    public static function renumber(string $type = 'ba'): array
     {
-        return [
-            'no_surat' => [
-                'rules' => 'required|is_unique[berita_acara.No_Surat]',
-                'errors' => [
-                    'required' => 'No Surat Harus Diisi',
-                    'is_unique' => 'No Surat Sudah Ada'
-                ]
-            ],
-        ] + self::create();
+        $table = \Config\Documents::TYPES[$type][1];
+        $rules = self::update($type);
+        $rules['no_surat']['rules'] .= "|is_unique[$table.No_Surat]";
+        $rules['no_surat']['errors']['is_unique'] = 'No Surat Sudah Ada';
+        return $rules;
     }
 
     public static function multiple(): array

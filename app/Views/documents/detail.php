@@ -5,38 +5,38 @@
                 <?php foreach ($berita as $b) : ?>
                     <div class="box-header">
                         <a href="<?= site_url($prefix); ?>" class="fa fa-chevron-circle-left" style="font-size: 15px;"> Kembali</a>
-                        <h4 class="card-title">Berita Acara Nomor <?= esc($b['No_Surat'] ?? ''); ?></h4>
+                        <h4 class="card-title"><?= esc($label) ?> Nomor <?= esc($b['no_surat'] ?? ''); ?></h4>
                         <div class="flash-data" data-flashdata="<?= session()->getFlashdata('pesan'); ?>"></div>
                     </div>
                     <div class="box-body">
-                        <?php $tgl = new DateTime($b['Tanggal']); ?>
-                        <p class="card-text"><b>No Surat : </b><?= esc($b['No_Surat'] ?? ''); ?></p>
+                        <?php $tgl = new DateTime($b['tanggal']); ?>
+                        <p class="card-text"><b>No Surat : </b><?= esc($b['no_surat'] ?? ''); ?></p>
                         <p class="card-text"><b>Tanggal : </b><?= $tgl->format('d F Y'); ?></p>
-                        <p class="card-text"><b>Pihak Pertama : </b><?= esc($b['pihak_nama'] ?? ''); ?></p>
-                        <p class="card-text"><b>Pihak Kedua : </b><?= esc($b['PihakKedua'] ?? ''); ?></p>
-                        <p class="card-text"><b>Perihal : </b><?= esc($b['Perihal'] ?? ''); ?></p>
+                        <p class="card-text"><b><?= esc($senderLabel) ?> : </b><?= esc($b[$sender] ?? ''); ?></p>
+                        <p class="card-text"><b><?= esc($recipientLabel) ?> : </b><?= esc($b[$recipient] ?? ''); ?></p>
+                        <p class="card-text"><b>Perihal : </b><?= esc($b['perihal'] ?? ''); ?></p>
                         <p class="card-text"><b>PIC : </b><?= esc($b['pic'] ?? ''); ?></p>
-                        <p class="card-text"><b>Lampiran : </b><?= esc($b['Lampiran'] ?? ''); ?></p>
-                        <p class="card-text"><b>Keterangan : </b><?= esc($b['Keterangan'] ?? ''); ?></p>
+                        <p class="card-text"><b>Lampiran : </b><?= esc($b['lampiran'] ?? ''); ?></p>
+                        <p class="card-text"><b>Keterangan : </b><?= esc($b['keterangan'] ?? ''); ?></p>
                         <p class="card-text"><b>Dokumen : </b><?= esc($b['dokumen'] ?? ''); ?></p>
                     </div>
                     <?php if (session('hak_akses') == 'Admin') : ?>
                         <div class="box-footer">
                             <div class="pull-left">
-                                <a href="<?= site_url($prefix . '/edit/') . $b['No_Surat']; ?>" class="btn btn-warning">Edit Data</a>
+                                <a href="<?= site_url($prefix . '/edit/') . $b['no_surat']; ?>" class="btn btn-warning">Edit Data</a>
                             </div>
                             <div class="pull-right">
                                 <?php if ($b['dokumen'] != "") : ?>
-                                    <a href="<?= site_url($prefix . '/deldoc/') . $b['No_Surat']; ?>" class="btn bg-purple hapus-lampiran">Hapus Dokumen</a>
+                                    <a href="<?= site_url($prefix . '/deldoc/') . $b['no_surat']; ?>" class="btn bg-purple hapus-lampiran">Hapus Dokumen</a>
                                 <?php endif; ?>
-                                <a href="<?= site_url($prefix . '/delete/') . $b['No_Surat']; ?>" class="btn btn-danger tombol-hapus">Batal Nomor</a>
+                                <a href="<?= site_url($prefix . '/delete/') . $b['no_surat']; ?>" class="btn btn-danger tombol-hapus">Batal Nomor</a>
                             </div>
                         </div>
                     <?php endif; ?>
                     <?php if (session('hak_akses') == 'User') : ?>
                         <div class="box-footer">
                             <div class="pull-left">
-                                <a href="<?= site_url($prefix . '/edit/') . $b['No_Surat']; ?>" class="btn btn-warning">Edit Data</a>
+                                <a href="<?= site_url($prefix . '/edit/') . $b['no_surat']; ?>" class="btn btn-warning">Edit Data</a>
                             </div>
                         </div>
                     <?php endif; ?>

@@ -2,17 +2,27 @@
 
 namespace App\Libraries;
 
+use Config\Documents;
 use CodeIgniter\Database\BaseConnection;
 
 final class DocumentNumber
 {
     private $db;
     private $division;
+    private $table;
+    private $column;
+    private $name;
+    private $documentId;
+    private $kindId = 1;
+    private $key = 'No_Surat';
 
-    public function __construct(BaseConnection $db, int $division)
+    public function __construct(BaseConnection $db, int $division, string $type = 'ba')
     {
         $this->db = $db;
         $this->division = $division;
+        [, $this->table, $this->column] = Documents::TYPES[$type];
+        $this->documentId = Documents::WORKFLOWS[$type][0];
+        $this->name = $type === 'nr' ? 'setuju_nama' : 'pihak_nama';
     }
 
     public static function next(?string $last, string $code, string $division, string $year, string $kind): string
@@ -37,14 +47,14 @@ final class DocumentNumber
     private function year(string $date)
     {
         $year = substr($date, 0, 4);
-        return $this->db->table('berita_acara')
-            ->where(['pihakpertama' => $this->division, 'id_surat' => 1, 'id_jns_srt' => 1])
+        return $this->db->table($this->table)
+            ->where([$this->column => $this->division, 'id_surat' => $this->documentId, 'id_jns_srt' => $this->kindId])
             ->where('tanggal >=', "$year-01-01")->where('tanggal <=', "$year-12-31");
     }
 
     private function queueGuard(): void
     {
-        $count = $this->db->table('berita_acara')->where('pihakpertama', $this->division)
+        $count = $this->db->table($this->table)->where($this->column, $this->division)
             ->where('created_at', date('Y-m-d H:i:s'))->countAllResults();
         if ($count > 0) {
             throw new \DomainException($count === 1 ? 'Database Mengalami Antrian. Mohon Tunggu Beberapa Menit!'
@@ -59,32 +69,32 @@ final class DocumentNumber
         if (!$previous || $date >= $last['tanggal']) {
             throw new \DomainException('Nomor Surat BackDate gagal dibuat');
         }
-        $number = self::after($previous['No_Surat']);
+        $number = self::after($previous[$this->key]);
         $later = $this->year($date)->where('tanggal >', $date)
             ->orderBy('tanggal ASC, created_at ASC')->get()->getResultArray();
         $updates = [];
         foreach ($later as $row) {
-            if ($row['No_Surat'] !== $number) {
+            if ($row[$this->key] !== $number) {
                 continue;
             }
             $updates[$row['id']] = [
-                'No_Surat' => self::after($number),
+                $this->key => self::after($number),
                 'created_at' => $this->plusSecond($row['created_at']),
             ];
-            $number = $updates[$row['id']]['No_Surat'];
+            $number = $updates[$row['id']][$this->key];
         }
         foreach ($updates as $id => $update) {
-            $this->replace($id, ['No_Surat' => '~TMP-' . $id]);
+            $this->replace($id, [$this->key => '~TMP-' . $id]);
         }
         foreach ($updates as $id => $update) {
             $this->replace($id, $update);
         }
-        return [self::after($previous['No_Surat']), $this->plusSecond($previous['created_at'])];
+        return [self::after($previous[$this->key]), $this->plusSecond($previous['created_at'])];
     }
 
     private function replace(int $id, array $update): void
     {
-        if (!$this->db->table('berita_acara')->where('id', $id)->update($update)
+        if (!$this->db->table($this->table)->where('id', $id)->update($update)
             || $this->db->affectedRows() !== 1) {
             throw new \RuntimeException('Penomoran ulang gagal');
         }
@@ -104,8 +114,8 @@ final class DocumentNumber
             // Serialise allocation for this division until the insert commits.
             $lock = $this->db->DBDriver === 'MySQLi' ? ' FOR UPDATE' : '';
             $org = $this->db->query('SELECT * FROM bagan_org WHERE id_bo = ?' . $lock, [$this->division])->getRowArray();
-            $code = $this->db->table('surat')->getWhere(['id_surat' => 1])->getRow()->kode_surat;
-            $kind = $this->db->table('jenis_surat')->getWhere(['id_jns_srt' => 1])->getRow()->kode_jenis;
+            $code = $this->db->table('surat')->getWhere(['id_surat' => $this->documentId])->getRow()->kode_surat;
+            $kind = $this->db->table('jenis_surat')->getWhere(['id_jns_srt' => $this->kindId])->getRow()->kode_jenis;
             if (!$backdate) {
                 $this->queueGuard();
             }
@@ -113,22 +123,22 @@ final class DocumentNumber
             $created = date('Y-m-d H:i:s');
             foreach ($rows as $row) {
                 $date = $row['tanggal'];
-                $last = $this->year($date)->select('No_Surat, tanggal AS tanggal')
+                $last = $this->year($date)->select($this->key . ', tanggal AS tanggal')
                     ->orderBy('tanggal DESC, created_at DESC')->get()->getRowArray();
                 if ($backdate) {
                     [$number, $created] = $this->backdate($date, $last ?? []);
                 } else {
-                    $number = self::next($last['No_Surat'] ?? null, $code, $org['kode_bagan'], substr($date, 0, 4), $kind);
+                    $number = self::next($last[$this->key] ?? null, $code, $org['kode_bagan'], substr($date, 0, 4), $kind);
                 }
-                if ($this->db->table('berita_acara')->where('No_Surat', $number)->countAllResults()) {
+                if ($this->db->table($this->table)->where($this->key, $number)->countAllResults()) {
                     throw new \DomainException('Nomor Surat Terduplikasi');
                 }
                 $record = [
-                    'No_Surat' => $number, 'id_surat' => 1, 'id_jns_srt' => 1,
-                    'pihakpertama' => $this->division, 'pihak_nama' => $org['nama_bagan'],
+                    $this->key => $number, 'id_surat' => $this->documentId, 'id_jns_srt' => $this->kindId,
+                    $this->column => $this->division, $this->name => $org['nama_bagan'],
                     'created_at' => $created,
                 ] + $row;
-                if (!$this->db->table('berita_acara')->insert($record)) {
+                if (!$this->db->table($this->table)->insert($record)) {
                     throw new \RuntimeException('Penyimpanan gagal');
                 }
                 $numbers[] = $number;

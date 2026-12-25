@@ -15,6 +15,10 @@ use Hermawan\DataTables\DataTable;
 class Documents extends BaseController
 {
     private $division;
+    private $type;
+    private $label;
+    private $recipient;
+    private $key = 'No_Surat';
     private $id;
     private $prefix;
     private $folder;
@@ -29,15 +33,22 @@ class Documents extends BaseController
         $this->division = $doc['division'];
         $this->id = Registry::IDS[$this->division];
         $this->folder = 'doc/' . Registry::folder($this->division, $doc['type']);
-        $this->model = new DocumentModel();
+        $this->type = $doc['type'];
+        $this->label = Registry::TYPES[$this->type][0];
+        $this->recipient = $this->type === 'nr' ? 'ditujukan' : 'pihakkedua';
+        $this->model = (new DocumentModel())->forType($this->type);
     }
 
     private function page(string $view, string $title, array $data = [])
     {
         $name = Registry::DIVISIONS[$this->division];
         return view('layout/v_wrapper', $data + [
+            'type' => $this->type, 'label' => $this->label, 'recipient' => $this->recipient,
+            'sender' => $this->type === 'nr' ? 'setuju_nama' : 'pihak_nama',
+            'senderLabel' => $this->type === 'nr' ? 'Menyetujui' : 'Pihak Pertama',
+            'recipientLabel' => $this->recipient === 'ditujukan' ? 'Ditujukan' : 'Pihak Kedua',
             'headtitle' => $this->division === 'itbusol' ? 'Manager IT Bussines Solution' : $name,
-            'title' => $title, 'title_view' => $name . ' | Berita Acara',
+            'title' => $title, 'title_view' => $name . ' | ' . $this->label,
             'isi' => 'documents/' . $view, 'url' => '/' . $this->prefix,
             'prefix' => $this->prefix, 'folder' => $this->folder,
             'validation' => new FormErrors(),
@@ -46,7 +57,7 @@ class Documents extends BaseController
 
     public function index()
     {
-        return $this->page('index', 'Berita Acara', [
+        return $this->page('index', $this->label, [
             'tahun' => $this->model->division($this->id)->select('YEAR(tanggal) AS year')
                 ->groupBy('YEAR(tanggal)')->orderBy('YEAR(tanggal)', 'DESC')->get()->getResultArray(),
             'min_date' => $this->model->limitDate($this->id, 'DESC'),
@@ -56,7 +67,7 @@ class Documents extends BaseController
     private function form(bool $backdate)
     {
         $last = $this->model->limitDate($this->id, 'DESC');
-        return $this->page('create', $backdate ? 'Tambah Berita Acara Back Date' : 'Tambah Berita Acara', [
+        return $this->page('create', 'Tambah ' . $this->label . ($backdate ? ' Back Date' : ''), [
             'backdate' => $backdate,
             'namapihak1' => $this->db->table('bagan_org')->getWhere(['id_bo' => $this->id])->getRowArray(),
             'ket' => $this->people(),
@@ -93,7 +104,7 @@ class Documents extends BaseController
 
     private function fields(): array
     {
-        return $this->request->getPost(['tanggal', 'pihakkedua', 'perihal', 'pic', 'lampiran', 'keterangan']);
+        return $this->request->getPost(['tanggal', $this->recipient, 'perihal', 'pic', 'lampiran', 'keterangan']);
     }
 
     private function validateForm(array $rules): bool
@@ -128,7 +139,7 @@ class Documents extends BaseController
 
     private function store(bool $backdate)
     {
-        if (!$this->validateForm(DocumentRequest::create())) {
+        if (!$this->validateForm(DocumentRequest::create($this->type))) {
             return redirect()->to($this->prefix . ($backdate ? '/createbd' : '/create'))->withInput();
         }
         $row = $this->fields();
@@ -139,7 +150,7 @@ class Documents extends BaseController
     private function insertRows(array $rows, bool $backdate)
     {
         try {
-            $numbers = (new DocumentNumber($this->db, $this->id))->store($rows, $backdate);
+            $numbers = (new DocumentNumber($this->db, $this->id, $this->type))->store($rows, $backdate);
         } catch (\Throwable $error) {
             $this->removeFile($rows[0]['dokumen'] ?? null);
             if ($error instanceof \DomainException) {
@@ -148,21 +159,21 @@ class Documents extends BaseController
             throw $error;
         }
         $range = reset($numbers) . (count($numbers) > 1 ? ' - ' . end($numbers) : '');
-        session()->setFlashdata('message', 'Berita Acara Berhasil Tersimpan, No Surat Anda adalah ' . $range);
+        session()->setFlashdata('message', $this->label . ' Berhasil Tersimpan, No Surat Anda adalah ' . $range);
         return redirect()->to($this->prefix)->with('pesan', 'Data berhasil ditambahkan');
     }
 
     public function detail($a, $b, $c)
     {
         $number = "$a/$b/$c";
-        return $this->page('detail', "Detail Berita Acara $number", [
+        return $this->page('detail', $this->type === 'nr' ? "Detail $number" : "Detail $this->label $number", [
             'berita' => [$this->model->record($this->id, $number)],
         ]);
     }
 
     public function edit($a, $b, $c)
     {
-        return $this->page('edit', 'Ubah Berita Acara', [
+        return $this->page('edit', 'Ubah ' . $this->label, [
             'berita' => $this->model->record($this->id, "$a/$b/$c"), 'ket' => $this->people(),
         ]);
     }
@@ -172,17 +183,17 @@ class Documents extends BaseController
         $number = "$a/$b/$c";
         $old = $this->model->record($this->id, $number);
         $new = $this->request->getPost('no_surat');
-        $rules = $new === $number ? DocumentRequest::update() : DocumentRequest::renumber();
+        $rules = $new === $number ? DocumentRequest::update($this->type) : DocumentRequest::renumber($this->type);
         if (!$this->validateForm($rules)) {
             return redirect()->to("$this->prefix/edit/$number")->withInput();
         }
-        $data = $this->fields() + ['No_Surat' => $new];
+        $data = $this->fields() + [$this->key => $new];
         $file = $this->upload();
         if ($file) {
             $data['dokumen'] = $file;
         }
         try {
-            if (!$this->model->division($this->id)->where('No_Surat', $number)->update($data)) {
+            if (!$this->model->division($this->id)->where($this->key, $number)->update($data)) {
                 throw new \RuntimeException('Perubahan gagal');
             }
         } catch (\Throwable $error) {
@@ -199,7 +210,7 @@ class Documents extends BaseController
     {
         $number = "$a/$b/$c";
         $this->model->record($this->id, $number);
-        $this->model->division($this->id)->where('No_Surat', $number)->update(['keterangan' => 'Nomor Batal Digunakan']);
+        $this->model->division($this->id)->where($this->key, $number)->update(['keterangan' => 'Nomor Batal Digunakan']);
         return redirect()->to($this->prefix)->with('pesan', 'Nomor Sudah di Set Batal');
     }
 
@@ -207,7 +218,7 @@ class Documents extends BaseController
     {
         $number = "$a/$b/$c";
         $row = $this->model->record($this->id, $number);
-        if ($this->model->division($this->id)->where('No_Surat', $number)->update(['dokumen' => null])) {
+        if ($this->model->division($this->id)->where($this->key, $number)->update(['dokumen' => null])) {
             $this->removeFile($row['dokumen']);
         }
         return redirect()->to("$this->prefix/$number")->with('pesan', 'Dokumen berhasil dihapus');
@@ -215,7 +226,7 @@ class Documents extends BaseController
 
     public function multiple()
     {
-        return $this->page('import', 'Tambah Banyak Berita Acara');
+        return $this->page('import', 'Tambah Banyak ' . $this->label);
     }
 
     public function save_multiple()
@@ -225,7 +236,7 @@ class Documents extends BaseController
         }
         try {
             $last = $this->model->limitDate($this->id, 'DESC');
-            $rows = (new ExcelImport())->read($this->request->getFile('lampiran'), $last['Tanggal'] ?? null);
+            $rows = (new ExcelImport())->read($this->request->getFile('lampiran'), $last['Tanggal'] ?? null, $this->type);
         } catch (\DomainException $error) {
             return redirect()->to($this->prefix . '/multiple')->with('error', $error->getMessage());
         }
@@ -235,7 +246,7 @@ class Documents extends BaseController
     public function viewExcel()
     {
         $suffix = $this->division === 'itbusol' ? '' : ' ' . Registry::DIVISIONS[$this->division];
-        return $this->page('export', 'Download Excel Berita Acara' . $suffix);
+        return $this->page('export', 'Download Excel ' . $this->label . ($this->type === 'nr' ? '' : $suffix));
     }
 
     public function excel()
@@ -246,29 +257,26 @@ class Documents extends BaseController
         }
         $rows = $this->model->export($this->id, $all ? null : $this->request->getPost('tanggalawal'),
             $all ? null : $this->request->getPost('tanggalakhir'));
-        $filename = ($all ? 'Data All BA ' : 'Data BA ') . Registry::DIVISIONS[$this->division] . '.xlsx';
-        return $this->response->download($filename, (new ExcelExport())->build($rows, $this->division));
+        $filename = ExcelExport::filename($this->type, $this->division, $all);
+        return $this->response->download($filename, (new ExcelExport())->build($rows, $this->division, $this->type, true));
     }
 
     public function template_excel()
     {
-        return $this->response->download('TemplateBeritaAcara.xlsx', (new ExcelExport())->template(userLogin()->nama_user));
+        return $this->response->download(Registry::WORKFLOWS[$this->type][1], (new ExcelExport())->template(userLogin()->nama_user, $this->type));
     }
 
     public function ajaxDataTables()
     {
-        $builder = $this->db->table('berita_acara')->select('No_Surat, tanggal AS Tanggal, pihak_nama, pihakkedua AS PihakKedua, perihal AS Perihal, created_at, dokumen, keterangan AS keterangan, pic')
-            ->where('PihakPertama', $this->id);
-
-        return DataTable::of($builder)
+        $table = DataTable::of($this->model->listing($this->id))
             ->add('action', function ($row) {
-                $edit = '<a href="' . site_url($this->prefix . '/edit/') . esc($row->No_Surat ?? '') . '" title="Edit" class="btn btn-info fa fa-edit" style="width: 38px; margin-right: 1px;"></a>';
-                $del = '<a href="' . site_url($this->prefix . '/delete/') . esc($row->No_Surat ?? '') . '" title="Batal Nomor" class="btn btn-danger fa fa-close" style="width: 38px; margin-right: 1px;"></a>';
+                $edit = '<a href="' . site_url($this->prefix . '/edit/') . esc($row->{$this->key} ?? '') . '" title="Edit" class="btn btn-info fa fa-edit" style="width: 38px; margin-right: 1px;"></a>';
+                $del = '<a href="' . site_url($this->prefix . '/delete/') . esc($row->{$this->key} ?? '') . '" title="Batal Nomor" class="btn btn-danger fa fa-close" style="width: 38px; margin-right: 1px;"></a>';
                 // ceklis
                 if (empty($row->dokumen)) {
-                    $detail = '<a style="width: 38px;" href="' . site_url($this->prefix . '/' . esc($row->No_Surat ?? '')) . '" title="File Not Upload" class="btn bg-orange fa fa-info"></a>';
+                    $detail = '<a style="width: 38px;" href="' . site_url($this->prefix . '/' . esc($row->{$this->key} ?? '')) . '" title="File Not Upload" class="btn bg-orange fa fa-info"></a>';
                 } else {
-                    $detail = '<a style="width: 38px;" href="' . site_url($this->prefix . '/' . esc($row->No_Surat ?? '')) . '" title="File Uploaded" class="btn btn-success fa fa-check"></a>';
+                    $detail = '<a style="width: 38px;" href="' . site_url($this->prefix . '/' . esc($row->{$this->key} ?? '')) . '" title="File Uploaded" class="btn btn-success fa fa-check"></a>';
                 }
                 // hak akses
                 return '<div style="text-align: center;">' . $edit . $del . $detail . '</div>';
@@ -276,57 +284,24 @@ class Documents extends BaseController
             ->filter(function ($builder, $request) {
                 if (!empty($request->tanggal))
                     $builder->like('tanggal', $request->tanggal);
-            })
-            ->edit('No_Surat', function ($row) {
-                if ($row->keterangan == "Nomor Batal Digunakan") {
-                    return '<h5 style="text-align: center;"><strike>' . esc($row->No_Surat ?? '') . "</strike></h5>";
+            });
+        foreach (['No_Surat', 'Tanggal', 'pic', 'Perihal', 'created_at',
+            $this->type === 'nr' ? 'setuju_nama' : 'pihak_nama', $this->recipient === 'ditujukan' ? 'Ditujukan' : 'PihakKedua'] as $field) {
+            $table->edit($field, static function ($row) use ($field) {
+                $value = $row->{$field} ?? '';
+                if ($value && in_array($field, ['Tanggal', 'created_at'], true)) {
+                    $date = Time::parse($value);
+                    $value = $field === 'Tanggal' ? $date->toLocalizedString('dd MMMM yyyy') : $date->format('d-m-Y | H:i');
                 }
-                return '<h5 style="text-align: center;">' . esc($row->No_Surat ?? '') . "</h5>";
-            })
-            ->edit('pic', function ($row) {
-                if ($row->keterangan == "Nomor Batal Digunakan") {
-                    return '<h5 style="text-align: center;"><strike>' . esc($row->pic ?? '') . "</strike></h5>";
+                $text = esc((string) $value);
+                if ($row->keterangan === 'Nomor Batal Digunakan') {
+                    $text = '<strike>' . $text . '</strike>';
                 }
-                return '<h5 style="text-align: center;">' . esc($row->pic ?? '') . "</h5>";
-            })
-            ->edit('pihak_nama', function ($row) {
-                if ($row->keterangan == "Nomor Batal Digunakan") {
-                    return '<h5 style="text-align: center;"><strike>' . esc($row->pihak_nama ?? '') . "</strike></h5>";
-                }
-                return '<h5 style="text-align: center;">' . esc($row->pihak_nama ?? '') . "</h5>";
-            })
-            ->edit('Perihal', function ($row) {
-                if ($row->keterangan == "Nomor Batal Digunakan") {
-                    return '<strike>' . esc($row->Perihal ?? '') . "</strike>";
-                }
-                return esc($row->Perihal ?? '');
-            })
-            ->edit('PihakKedua', function ($row) {
-                if ($row->keterangan == "Nomor Batal Digunakan") {
-                    return '<h5 style="text-align: center;"><strike>' . esc($row->PihakKedua ?? '') . "</strike></h5>";
-                }
-                return '<h5 style="text-align: center;">' . esc($row->PihakKedua ?? '') . "</h5>";
-            })
-            ->edit('Tanggal', function ($row) {
-                $time = Time::parse($row->Tanggal);
-                $tanggal = $time->toLocalizedString('dd MMMM yyyy');
-                if ($row->keterangan == "Nomor Batal Digunakan") {
-                    return '<h5 style="text-align: center;"><strike>' . $tanggal . "</strike></h5>";
-                }
-                return '<h5 style="text-align: center;">' . $tanggal . "</h5>";
-            })
-            ->edit('created_at', function ($row) {
-                $time = Time::parse($row->created_at);
-                $tanggal = $time->toLocalizedString('dd-MM-yyyy');
-                $waktu = $time->format('H:i');
-                if ($row->keterangan == "Nomor Batal Digunakan") {
-                    return '<div style="text-align: center;"><strike>' . $tanggal . ' | ' . $waktu . '</strike></div>';
-                }
-                return '<div style="text-align: center;">' . $tanggal . ' | ' . $waktu . '</div>';
-            })
-            ->postQuery(function ($builder) {
-                $builder->orderBy('tanggal DESC, created_at DESC');
-            })
-            ->toJson(true);
+                return $field === 'Perihal' ? $text : '<h5 style="text-align:center">' . $text . '</h5>';
+            });
+        }
+        return $table->postQuery(static function ($builder) {
+            $builder->orderBy('tanggal DESC, created_at DESC');
+        })->toJson(true);
     }
 }

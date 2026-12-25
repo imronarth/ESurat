@@ -49,7 +49,7 @@ final class ExcelExport
         ],
     ];
 
-    private function columns(string $type, string $division): array
+    private function columns(string $type, string $division, bool $individual): array
     {
         switch ($type) {
             case 'sp':
@@ -91,7 +91,7 @@ final class ExcelExport
                     'Created At' => 'created_at',
                 ];
             case 'nr':
-                if ($division === 'itbusol') {
+                if (!$individual && $division === 'itbusol') {
                     return [
                         'No' => '#',
                         'Tanggal' => 'tanggal',
@@ -167,9 +167,15 @@ final class ExcelExport
         }
     }
 
-    public function build(array $data, string $division, string $type = 'ba'): string
+    public static function filename(string $type, string $division, bool $all): string
     {
-        $columns = $this->columns($type, $division);
+        $name = self::BOOKS[$division][$type][0];
+        return $all ? 'Data All ' . substr($name, 5) : $name;
+    }
+
+    public function build(array $data, string $division, string $type = 'ba', bool $individual = false): string
+    {
+        $columns = $this->columns($type, $division, $individual);
         $end = chr(64 + count($columns));
         \PhpOffice\PhpSpreadsheet\Cell\Cell::setValueBinder(new \PhpOffice\PhpSpreadsheet\Cell\AdvancedValueBinder());
         // judul header
@@ -218,7 +224,7 @@ final class ExcelExport
                 $letter++;
             }
             $cancelled = ($row['Keterangan'] ?? $row['keterangan'] ?? '') === 'Nomor Batal Digunakan';
-            if ($cancelled && !($type === 'nr' && $division === 'itbusol')) {
+            if ($cancelled && !(!$individual && $type === 'nr' && $division === 'itbusol')) {
                 $sheet->getStyle("A{$line}:{$end}{$line}")->applyFromArray(['font' => ['color' => ['rgb' => 'FF0000']]]);
             }
             if ($type === 'sp' || $type === 'spk') {
@@ -243,7 +249,7 @@ final class ExcelExport
         return $this->write($spreadsheet);
     }
 
-    public function template(string $person): string
+    public function template(string $person, string $type = 'ba'): string
     {
         \PhpOffice\PhpSpreadsheet\Cell\Cell::setValueBinder(new \PhpOffice\PhpSpreadsheet\Cell\AdvancedValueBinder());
         $styleJudul = [
@@ -266,7 +272,7 @@ final class ExcelExport
             ->setSize(10);
         $sheet
             ->setCellValue('A1', 'Tanggal(dd/mm/yyyy) mandatory')
-            ->setCellValue('B1', 'Pihak Kedua mandatory')
+            ->setCellValue('B1', $type === 'nr' ? 'Ditujukan mandatory' : 'Pihak Kedua mandatory')
             ->setCellValue('C1', 'Perihal mandatory')
             ->setCellValue('D1', 'PIC mandatory')
             ->setCellValue('D2', $person)

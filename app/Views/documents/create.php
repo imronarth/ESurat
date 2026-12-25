@@ -21,17 +21,10 @@
                             'label' => 'Tanggal', 'required' => true,
                             'min' => $min_date['Tanggal'] ?? '', 'max' => $max_date,
                         ]) ?>
-                        <!-- pihak pertama -->
-                        <div class="form-group">
-                            <label for="pihakpertama" class="col-sm-2 col-form-label">Pihak Pertama<span style="color: red;">*</span></label>
-                            <div class="col-sm-10">
-                                <input maxlength="50" type="text" class="form-control" id="pihakpertama" name="pihakpertama" value="<?= $namapihak1['nama_bagan']; ?>" readonly>
-                                <div class="invalid-feedback help-block">
-                                </div>
-                            </div>
-                        </div>
-                        <!-- pihak kedua -->
-                        <?= field_text('pihakkedua', ['label' => 'Pihak Kedua', 'maxlength' => 50, 'required' => true]) ?>
+                        <?= field_text('pihakpertama', ['label' => $senderLabel, 'readonly' => 'readonly',
+                            'value' => $berita[$sender] ?? $namapihak1['nama_bagan'] ?? '']) ?>
+                        <?= field_text($recipient, ['label' => $recipientLabel, 'maxlength' => 50, 'required' => true,
+                            'value' => $berita[$recipient] ?? '']) ?>
                         <!-- perihal -->
                         <?= field_text('perihal', ['label' => 'Perihal', 'maxlength' => 300, 'required' => true]) ?>
                         <!-- PIC -->

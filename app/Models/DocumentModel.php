@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Config\Documents;
 use CodeIgniter\Model;
 
 final class DocumentModel extends Model
@@ -13,22 +14,35 @@ final class DocumentModel extends Model
     protected $table = 'berita_acara';
     protected $primaryKey = 'No_Surat';
 
+    private $column;
+    private $type;
+
+    public function forType(string $type): self
+    {
+        $this->type = $type;
+        [, $this->table, $this->column] = Documents::TYPES[$type];
+        return $this;
+    }
+
     public function division(int $id)
     {
-        return $this->db->table($this->table)->where('pihakpertama', $id);
+        return $this->db->table($this->table)->where($this->column, $id);
+    }
+
+    public function listing(int $id)
+    {
+        $parties = $this->type === 'nr' ? 'setuju_nama, ditujukan AS Ditujukan' : 'pihak_nama, pihakkedua AS PihakKedua';
+        return $this->division($id)->select('No_Surat, tanggal AS Tanggal, ' . $parties .
+            ', perihal AS Perihal, pic, dokumen, created_at, keterangan AS keterangan');
     }
 
     public function record(int $id, string $number): array
     {
-        // Explicit aliases keep the original view keys on reconstructed schemas.
-        $row = $this->division($id)->where('No_Surat', $number)
-            ->select('id, No_Surat, tanggal AS Tanggal, pihak_nama, pihakkedua AS PihakKedua,
-                perihal AS Perihal, pic, lampiran AS Lampiran, keterangan AS Keterangan, dokumen, created_at')
-            ->get()->getRowArray();
+        $row = $this->division($id)->where($this->primaryKey, $number)->get()->getRowArray();
         if (!$row) {
-            throw new \CodeIgniter\Exceptions\PageNotFoundException('Berita acara tidak ditemukan.');
+            throw new \CodeIgniter\Exceptions\PageNotFoundException('Surat tidak ditemukan.');
         }
-        return $row;
+        return array_change_key_case($row, CASE_LOWER);
     }
 
     public function limitDate(int $id, string $order): ?array
@@ -39,7 +53,7 @@ final class DocumentModel extends Model
 
     public function export(int $id, ?string $from, ?string $to): array
     {
-        $query = $this->division($id)->select(self::STANDARD_FIELDS);
+        $query = $this->division($id)->select($this->exportFields($this->type));
         if ($from !== null) {
             $query->where('tanggal >=', $from)->where('tanggal <=', $to);
         }
@@ -49,6 +63,12 @@ final class DocumentModel extends Model
     public function backupRows(string $type, string $division): array
     {
         [, $table, $column] = \Config\Documents::TYPES[$type];
+        return $this->db->table($table)->select($this->exportFields($type))->where($column, Documents::IDS[$division])
+            ->orderBy('tanggal ASC, created_at ASC')->get()->getResultArray();
+    }
+
+    private function exportFields(string $type): string
+    {
         switch ($type) {
             case 'nr':
                 $fields = 'No_Surat, tanggal AS tanggal, setuju_nama AS Menyetujui, ditujukan AS Ditujukan,
@@ -65,7 +85,6 @@ final class DocumentModel extends Model
             default:
                 $fields = self::STANDARD_FIELDS;
         }
-        return $this->db->table($table)->select($fields)->where($column, \Config\Documents::IDS[$division])
-            ->orderBy('tanggal ASC, created_at ASC')->get()->getResultArray();
+        return $fields;
     }
 }
