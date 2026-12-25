@@ -31,16 +31,4 @@ class HomeModel extends Model
         }
         return $result;
     }
-    public function totalDataTabel($table)
-    {
-        return $this->db->table($table)->countAll();
-    }
-    public function TotalUsers()
-    {
-        return $this->db->table('users')->where('deleted_at', NULL)->countAllResults();
-    }
-    public function fileUp($table)
-    {
-        return $this->db->table($table)->where('dokumen !=', '')->countAllResults();
-    }
 }

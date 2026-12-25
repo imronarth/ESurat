@@ -31,6 +31,17 @@ final class RefactorTest extends ESuratTestCase
             ->assertStatus(400);
     }
 
+    public function testDashboardCounts(): void
+    {
+        $this->db->table('sp3')->insert(['no_sp3' => 'test', 'dari' => 2, 'dokumen' => 'test.pdf']);
+        $summary = (new HomeModel())->summary();
+        $this->assertSame(1, $summary['smp_itprgs']['sp']);
+        $this->assertSame(1, $summary['upl_itprgs']['sp']);
+        $this->assertSame(0, $summary['upl_itbusol']['sp']);
+        $this->assertSame(1, $summary['tot_surat']);
+        $this->withSession($this->account('user1'))->get('home')->assertStatus(200);
+    }
+
     public function testBackdateRenumbersSuffixes(): void
     {
         // Invented, not observed. A cancelled row still owns its number.
