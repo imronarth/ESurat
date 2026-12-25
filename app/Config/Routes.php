@@ -238,35 +238,33 @@ $routes->get('/logout', 'Auth::logout');
 // edit user
 $routes->get('/user/edit/(:alphanum)', 'User::edit/$1');
 
-$routes->get('/clear/basmit', 'clear');
-$routes->get('/clear/nrsmit', 'clear');
-$routes->get('/clear/spsmit', 'clear');
-$routes->get('/clear/smit', 'clear');
-$routes->get('/clear/baitprgs', 'clear');
-$routes->get('/clear/nritprgs', 'clear');
-$routes->get('/clear/spitprgs', 'clear');
-$routes->get('/clear/itprgs', 'clear');
-$routes->get('/clear/baitbusol', 'clear');
-$routes->get('/clear/nritbusol', 'clear');
-$routes->get('/clear/spitbusol', 'clear');
-$routes->get('/clear/itbusol', 'clear');
-$routes->get('/clear/all', 'clear');
+foreach (['dokumen', 'excel', 'clear'] as $section) {
+    $routes->get($section, 'Backup::page/' . $section);
+}
+$routes->post('dokumen/download', 'Backup::download');
+$routes->post('excel/download', 'Excel::download');
+$routes->post('clear/delete', 'Clear::delete');
 
-// $routes->delete('user/(:segment)', 'User::delete/$1');
+// Keep the previous POST endpoints for one release.
+foreach (array_keys(\Config\Documents::IDS) as $division) {
+    $routes->post("excel/$division", "Excel::download/$division");
+    $routes->post("dokumen/$division", "Backup::download/$division/all");
+    $routes->post("clear/$division", "Clear::delete/$division/all");
+}
+$routes->post('excel/all', 'Excel::download/all');
+$routes->post('dokumen/all', 'Backup::download/all/all');
+$routes->post('clear/all', 'Clear::delete/all/all');
 
-/*
- * --------------------------------------------------------------------
- * Additional Routing
- * --------------------------------------------------------------------
- *
- * There will often be times that you need additional routing and you
- * need it to be able to override any defaults in this file. Environment
- * based routes is one such time. require() additional route files here
- * to make that happen.
- *
- * You will have access to the $routes object within that file without
- * needing to reload it.
- */
+$number = '(:segment)/(:segment)/(:segment)';
+foreach (config('Documents')->prefixes as $prefix => $doc) {
+    $type = $doc['type'];
+    $division = $doc['division'];
+    $legacy = $type . $division;
+    $routes->post("dokumen/$legacy", "Backup::download/$division/$type");
+    $routes->post("clear/$legacy", "Clear::delete/$division/$type");
+
+}
+
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {
     require APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php';
 }

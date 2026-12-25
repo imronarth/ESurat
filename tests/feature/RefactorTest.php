@@ -18,4 +18,10 @@ final class RefactorTest extends ESuratTestCase
         $this->assertSame('Staff', old('pic'));
         unset($_POST['pic']);
     }
+
+    public function testRejectsAmbiguousDelete(): void
+    {
+        $this->withSession($this->account('admin1'))->post('clear/delete', ['division' => 'all', 'type' => 'ba'])
+            ->assertStatus(400);
+    }
 }

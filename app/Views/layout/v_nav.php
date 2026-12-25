@@ -97,42 +97,17 @@
                                 <li><a href="<?= site_url('user'); ?>"><i class="fa fa-user-plus"></i> Tambah User</a></li>
                             </ul>
                         </li>
-                        <!-- Backup Data -->
                         <li class="treeview">
-                            <a href="#">
-                                <i class="fa fa-database"></i> <span>Backup Data</span>
-                                <span class="pull-right-container">
-                                    <i class="fa fa-angle-left pull-right"></i>
-                                </span>
+                            <a href="#"><i class="fa fa-database"></i> <span>Backup &amp; Hapus Data</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
                             </a>
                             <ul class="treeview-menu">
-                                <li><a href="<?= site_url('dokumen'); ?>"><i class="fa  fa-file-pdf-o"></i> Dokumen PDF</a></li>
-                                <li><a href="<?= site_url('excel'); ?>"><i class="fa fa-file-excel-o"></i> Data Surat</a></li>
+                                <li><a href="<?= site_url('dokumen') ?>"><i class="fa fa-file-archive-o"></i> Backup Dokumen (ZIP)</a></li>
+                                <li><a href="<?= site_url('excel') ?>"><i class="fa fa-file-excel-o"></i> Backup Data (Excel)</a></li>
+                                <li><a href="<?= site_url('clear') ?>"><i class="fa fa-trash"></i> Hapus Data</a></li>
                             </ul>
                         </li>
-                        <!-- Hapus Data -->
-                        <li>
-                            <a href="<?= site_url('clear'); ?>">
-                                <i class="fa fa-trash"></i> <span> Hapus Data</span>
-                            </a>
-                        </li>
-
                     <?php endif; ?>
-                    <!-- <li class="treeview">
-                        <a href="#">
-                            <i class="fa fa-files-o"></i>
-                            <span>Layout Options</span>
-                            <span class="pull-right-container">
-                                <span class="label label-primary pull-right">4</span>
-                            </span>
-                        </a>
-                        <ul class="treeview-menu">
-                            <li><a href="../layout/top-nav.html"><i class="fa fa-circle-o"></i> Top Navigation</a></li>
-                            <li><a href="../layout/boxed.html"><i class="fa fa-circle-o"></i> Boxed</a></li>
-                            <li><a href="../layout/fixed.html"><i class="fa fa-circle-o"></i> Fixed</a></li>
-                            <li><a href="../layout/collapsed-sidebar.html"><i class="fa fa-circle-o"></i> Collapsed Sidebar</a></li>
-                        </ul>
-                    </li> -->
                 </ul>
             </section>
             <!-- /.sidebar -->
@@ -145,10 +120,10 @@
             <!-- Content Header (Page header) -->
             <section class="content-header">
                 <h1>
-                    <?= $headtitle . " | " . $title; ?>
+                    <?= esc($headtitle . " | " . $title); ?>
                 </h1>
                 <ol class="breadcrumb">
-                    <li><a href="/home/index"><i class="fa fa-home"></i> R3-Number</a></li>
+                    <li><a href="<?= site_url('home') ?>"><i class="fa fa-home"></i> R3-Number</a></li>
                     <li><a href="<?= site_url($url); ?>"> <?= $title_view; ?></a></li>
                 </ol>
             </section>

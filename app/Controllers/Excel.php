@@ -39,17 +39,15 @@ class Excel extends BaseController
         $this->FPSTIModel = new FPSTIModel();
         $this->tmpwrite = tmpwrite;
     }
-    public function index()
+    public function download(?string $division = null)
     {
-        $data = [
-            'headtitle' => 'E-Surat',
-            'title' => 'Backup Data Surat',
-            'title_view' => 'Backup Data Surat',
-            'isi' => 'backup/v_index_backup_excel',
-            'url' => "/excel"
-        ];
-        return view('layout/v_wrapper', $data);
+        $division = $division ?? $this->request->getPost('division');
+        if (!\Config\Documents::validScope($division, 'all')) {
+            return $this->response->setStatusCode(400);
+        }
+        return $this->{$division}();
     }
+
     public function smit()
     {
         // excel ba
