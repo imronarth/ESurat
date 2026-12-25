@@ -559,7 +559,7 @@ no other page changed.
 - README: how to run tests inside the container.
 - Done when: `phpunit` is green and covers 28 pages.
 
-### P0.5 — Baseline capture (only if a production snapshot exists)
+### P0.5 — Baseline capture (deferred until a production dump exists)
 
 - Load the anonymized production dump into a scratch database.
 - Capture: golden Excel files per division, golden ZIP file lists,
@@ -568,6 +568,9 @@ no other page changed.
 - Store as fixtures. No code change.
 - If no snapshot exists: generate fixtures from the code rules and mark them
   "invented, not observed" in the test suite.
+- Owner answer (2026-12-26): no snapshot for now. The team starts P-1 → P4
+  with invented fixtures; P0.5 runs later when a dump is available, and the
+  generated cases are replaced by observed ones before P5.
 
 ### P1 — Validation + field helpers (pilot on BA SMIT)
 
@@ -645,7 +648,7 @@ controllers + ~21 views, add tests, keep Excel output identical.
 
 ## 8. Test strategy
 
-### 8.1 Where tests run (needs owner approval)
+### 8.1 Where tests run (approved 2026-12-26)
 
 - The app image uses `composer install --no-dev`, so `phpunit` is not there.
 - Add a Dockerfile stage (or build arg) `test` that installs dev dependencies,
@@ -656,7 +659,7 @@ controllers + ~21 views, add tests, keep Excel output identical.
   pointing at it instead of SQLite `:memory:`, because feature tests use MySQL
   syntax (`SUBSTRING`, `SUBSTRING_INDEX`, `ESCAPE`).
 - This changes `compose.yaml`, `Dockerfile`, `docker/db/` and creates a
-  database. It needs explicit approval.
+  database. Approved by the owner on 2026-12-26.
 
 ### 8.2 Test layers
 
@@ -713,10 +716,12 @@ My calls (correct them if wrong):
   settings, backup, export, delete).
 - Hotfix the three unprotected prefixes first (P-1).
 
-Open items for the owner:
+Open items for the owner: none.
 
-1. Is a production database dump (plus `public/doc`) available for a baseline?
-   If not, invented fixtures are the fallback.
-2. May the test rig change `compose.yaml`, `Dockerfile`, `docker/db/` and
-   create `newsurat_test`?
-3. Confirm the permission matrix: does `User` keep document write rights?
+Answered by the owner (2026-12-26):
+
+1. Production dump / `public/doc`: not available yet. Start without it; P0.5
+   is deferred until a dump arrives.
+2. Test rig: approved. `compose.yaml`, `Dockerfile` and `docker/db/` may
+   change, and `newsurat_test` may be created.
+3. Permission matrix: keep today's matrix. `User` keeps document write rights.
