@@ -22,7 +22,7 @@ final class DocumentNumber
         $this->division = $division;
         [, $this->table, $this->column] = Documents::TYPES[$type];
         $this->documentId = Documents::WORKFLOWS[$type][0];
-        $this->name = $type === 'nr' ? 'setuju_nama' : 'pihak_nama';
+        $this->name = ['nr' => 'setuju_nama', 'spk' => 'Menyetujui'][$type] ?? 'pihak_nama';
     }
 
     public static function next(?string $last, string $code, string $division, string $year, string $kind): string

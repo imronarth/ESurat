@@ -27,6 +27,9 @@
                             'value' => $berita[$recipient] ?? '']) ?>
                         <!-- perihal -->
                         <?= field_text('perihal', ['label' => 'Perihal', 'maxlength' => 300, 'required' => true]) ?>
+                        <?php if ($type === 'spk') : ?>
+                            <?= view('documents/amount') ?>
+                        <?php endif ?>
                         <!-- PIC -->
                         <div class="form-group <?= ($validation->hasError('pic')) ? 'has-error' : ''; ?>">
                             <label for="pic" class="col-sm-2 col-form-label">PIC<span style="color: red;">*</span></label>

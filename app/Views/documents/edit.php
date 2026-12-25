@@ -54,6 +54,9 @@
                                 </div>
                             </div>
                         </div>
+                        <?php if ($type === 'spk') : ?>
+                            <?= view('documents/amount') ?>
+                        <?php endif ?>
                         <!-- PIC -->
                         <div class="form-group <?= ($validation->hasError('pic')) ? 'has-error' : ''; ?>">
                             <label for="pic" class="col-sm-2 col-form-label">PIC<span style="color: red;">*</span></label>

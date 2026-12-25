@@ -15,6 +15,9 @@
                         <p class="card-text"><b><?= esc($senderLabel) ?> : </b><?= esc($b[$sender] ?? ''); ?></p>
                         <p class="card-text"><b><?= esc($recipientLabel) ?> : </b><?= esc($b[$recipient] ?? ''); ?></p>
                         <p class="card-text"><b>Perihal : </b><?= esc($b['perihal'] ?? ''); ?></p>
+                        <?php if ($type === 'spk') : ?>
+                            <p class="card-text"><b>Nominal : </b><?= esc($b['currency'] . ' ' . $b['nominal']) ?></p>
+                        <?php endif ?>
                         <p class="card-text"><b>PIC : </b><?= esc($b['pic'] ?? ''); ?></p>
                         <p class="card-text"><b>Lampiran : </b><?= esc($b['lampiran'] ?? ''); ?></p>
                         <p class="card-text"><b>Keterangan : </b><?= esc($b['keterangan'] ?? ''); ?></p>

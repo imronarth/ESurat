@@ -17,6 +17,7 @@ final class DocumentWorkflowTest extends ESuratTestCase
     use FeatureTestTrait;
 
     private const CASES = [
+        'spk' => ['spk', 'id_menyetujui', 4, '', 'ditujukan'],
         'nr' => ['notulen_rapat', 'menyetujui', 2, 'NR-IT-', 'ditujukan'],
     ];
 
@@ -42,12 +43,18 @@ final class DocumentWorkflowTest extends ESuratTestCase
         [$table, $column, $id, $prefix, $recipient] = self::CASES[$type];
         $path = $type . '_' . $division;
         $input = ['tanggal' => '2026-03-01', 'pic' => 'Staff', $recipient => 'Partner', 'perihal' => 'Test'];
+        if ($type === 'spk') {
+            $input += ['jumlah' => '1.250', 'currency_jumlah' => 'USD'];
+        }
         $this->withSession($this->account('user1'))->post("$path/save", $input)->assertRedirectTo(site_url($path));
         $number = $prefix . "001/$code/2026-S0";
         $this->seeInDatabase($table, [
             'No_Surat' => $number, $column => Documents::IDS[$division], 'id_surat' => $id,
             $recipient => 'Partner', 'pic' => 'Staff',
         ]);
+        if ($type === 'spk') {
+            $this->seeInDatabase($table, ['Nominal' => 1250, 'currency' => 'USD']);
+        }
         $this->assertSame('Test', (new DocumentModel())->forType($type)->record(Documents::IDS[$division], $number)['perihal']);
     }
 
@@ -60,7 +67,10 @@ final class DocumentWorkflowTest extends ESuratTestCase
         try {
             file_put_contents($path, $excel->template('Staff', $type));
             $book = IOFactory::load($path);
-            $book->getActiveSheet()->fromArray([
+            $book->getActiveSheet()->fromArray($type === 'spk' ? [
+                ['01/03/2026', 'A', 'First', 'USD 125', 'Staff'],
+                ['03/03/2026', 'B', 'Last', 'IDR 100', 'Staff'],
+            ] : [
                 ['01/03/2026', 'A', 'First', 'Staff'],
                 ['03/03/2026', 'B', 'Last', 'Staff'],
             ], null, 'A2');

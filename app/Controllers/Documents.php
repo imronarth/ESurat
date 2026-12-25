@@ -35,7 +35,7 @@ class Documents extends BaseController
         $this->folder = 'doc/' . Registry::folder($this->division, $doc['type']);
         $this->type = $doc['type'];
         $this->label = Registry::TYPES[$this->type][0];
-        $this->recipient = $this->type === 'nr' ? 'ditujukan' : 'pihakkedua';
+        $this->recipient = in_array($this->type, ['nr', 'spk'], true) ? 'ditujukan' : 'pihakkedua';
         $this->model = (new DocumentModel())->forType($this->type);
     }
 
@@ -44,8 +44,8 @@ class Documents extends BaseController
         $name = Registry::DIVISIONS[$this->division];
         return view('layout/v_wrapper', $data + [
             'type' => $this->type, 'label' => $this->label, 'recipient' => $this->recipient,
-            'sender' => $this->type === 'nr' ? 'setuju_nama' : 'pihak_nama',
-            'senderLabel' => $this->type === 'nr' ? 'Menyetujui' : 'Pihak Pertama',
+            'sender' => ['nr' => 'setuju_nama', 'spk' => 'menyetujui'][$this->type] ?? 'pihak_nama',
+            'senderLabel' => in_array($this->type, ['nr', 'spk'], true) ? 'Menyetujui' : 'Pihak Pertama',
             'recipientLabel' => $this->recipient === 'ditujukan' ? 'Ditujukan' : 'Pihak Kedua',
             'headtitle' => $this->division === 'itbusol' ? 'Manager IT Bussines Solution' : $name,
             'title' => $title, 'title_view' => $name . ' | ' . $this->label,
@@ -104,7 +104,12 @@ class Documents extends BaseController
 
     private function fields(): array
     {
-        return $this->request->getPost(['tanggal', $this->recipient, 'perihal', 'pic', 'lampiran', 'keterangan']);
+        $data = $this->request->getPost(['tanggal', $this->recipient, 'perihal', 'pic', 'lampiran', 'keterangan']);
+        if ($this->type === 'spk') {
+            $data['nominal'] = str_replace('.', '', $this->request->getPost('jumlah'));
+            $data['currency'] = $this->request->getPost('currency_jumlah');
+        }
+        return $data;
     }
 
     private function validateForm(array $rules): bool
@@ -166,7 +171,7 @@ class Documents extends BaseController
     public function detail($a, $b, $c)
     {
         $number = "$a/$b/$c";
-        return $this->page('detail', $this->type === 'nr' ? "Detail $number" : "Detail $this->label $number", [
+        return $this->page('detail', in_array($this->type, ['nr', 'spk'], true) ? "Detail $number" : "Detail $this->label $number", [
             'berita' => [$this->model->record($this->id, $number)],
         ]);
     }
@@ -246,7 +251,7 @@ class Documents extends BaseController
     public function viewExcel()
     {
         $suffix = $this->division === 'itbusol' ? '' : ' ' . Registry::DIVISIONS[$this->division];
-        return $this->page('export', 'Download Excel ' . $this->label . ($this->type === 'nr' ? '' : $suffix));
+        return $this->page('export', 'Download Excel ' . $this->label . (in_array($this->type, ['nr', 'spk'], true) ? '' : $suffix));
     }
 
     public function excel()
@@ -286,7 +291,7 @@ class Documents extends BaseController
                     $builder->like('tanggal', $request->tanggal);
             });
         foreach (['No_Surat', 'Tanggal', 'pic', 'Perihal', 'created_at',
-            $this->type === 'nr' ? 'setuju_nama' : 'pihak_nama', $this->recipient === 'ditujukan' ? 'Ditujukan' : 'PihakKedua'] as $field) {
+            ['nr' => 'setuju_nama', 'spk' => 'Menyetujui'][$this->type] ?? 'pihak_nama', $this->recipient === 'ditujukan' ? 'Ditujukan' : 'PihakKedua'] as $field) {
             $table->edit($field, static function ($row) use ($field) {
                 $value = $row->{$field} ?? '';
                 if ($value && in_array($field, ['Tanggal', 'created_at'], true)) {

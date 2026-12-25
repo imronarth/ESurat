@@ -31,7 +31,10 @@ final class DocumentModel extends Model
 
     public function listing(int $id)
     {
-        $parties = $this->type === 'nr' ? 'setuju_nama, ditujukan AS Ditujukan' : 'pihak_nama, pihakkedua AS PihakKedua';
+        $parties = [
+            'nr' => 'setuju_nama, ditujukan AS Ditujukan',
+            'spk' => 'Menyetujui, Ditujukan',
+        ][$this->type] ?? 'pihak_nama, pihakkedua AS PihakKedua';
         return $this->division($id)->select('No_Surat, tanggal AS Tanggal, ' . $parties .
             ', perihal AS Perihal, pic, dokumen, created_at, keterangan AS keterangan');
     }

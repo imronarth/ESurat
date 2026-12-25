@@ -40,9 +40,13 @@ final class DocumentRequest
                 ]
             ]
         ];
-        if ($type === 'nr') {
+        if (in_array($type, ['nr', 'spk'], true)) {
             unset($rules['pihakkedua']);
             $rules['ditujukan'] = ['rules' => 'required', 'errors' => ['required' => 'Ditujukan Harus Diisi']];
+        }
+        if ($type === 'spk') {
+            $rules['jumlah'] = ['rules' => 'required|regex_match[/^[0-9]+(?:\.[0-9]{3})*$/]', 'errors' => ['required' => 'Nominal Harus Diisi']];
+            $rules['currency_jumlah'] = ['rules' => 'required|in_list[IDR,USD]'];
         }
         return $rules;
     }

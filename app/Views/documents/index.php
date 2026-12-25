@@ -92,7 +92,7 @@
                     data: 'Tanggal'
                 },
                 {
-                    data: <?= json_encode($sender) ?>
+                    data: <?= json_encode($type === 'spk' ? 'Menyetujui' : $sender) ?>
                 },
                 {
                     data: <?= json_encode($recipient === 'ditujukan' ? 'Ditujukan' : 'PihakKedua') ?>,

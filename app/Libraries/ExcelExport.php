@@ -170,6 +170,9 @@ final class ExcelExport
     public static function filename(string $type, string $division, bool $all): string
     {
         $name = self::BOOKS[$division][$type][0];
+        if ($type === 'spk' && $division === 'itbusol') {
+            $name = 'Data SPK Manager IT Busol.xlsx';
+        }
         return $all ? 'Data All ' . substr($name, 5) : $name;
     }
 
@@ -270,23 +273,24 @@ final class ExcelExport
             ->getFont()
             ->setName('Times New Roman')
             ->setSize(10);
-        $sheet
-            ->setCellValue('A1', 'Tanggal(dd/mm/yyyy) mandatory')
-            ->setCellValue('B1', $type === 'nr' ? 'Ditujukan mandatory' : 'Pihak Kedua mandatory')
-            ->setCellValue('C1', 'Perihal mandatory')
-            ->setCellValue('D1', 'PIC mandatory')
-            ->setCellValue('D2', $person)
-            ->setCellValue('E1', 'Lampiran')
-            ->setCellValue('F1', 'Keterangan');
-
+        $headers = ['Tanggal(dd/mm/yyyy) mandatory',
+            in_array($type, ['nr', 'spk'], true) ? 'Ditujukan mandatory' : 'Pihak Kedua mandatory',
+            'Perihal mandatory'];
+        if ($type === 'spk') {
+            $headers[] = 'Nominal mandatory';
+        }
+        $headers = array_merge($headers, ['PIC mandatory', 'Lampiran', 'Keterangan']);
+        $end = chr(64 + count($headers));
+        $sheet->fromArray($headers, null, 'A1');
+        $sheet->setCellValue(chr(65 + array_search('PIC mandatory', $headers, true)) . '2', $person);
         $spreadsheet->getActiveSheet()
             ->getStyle('A')
             ->getNumberFormat()
             ->setFormatCode(self::DATE);
         $spreadsheet->getActiveSheet()
-            ->getStyle('A1:F1')
+            ->getStyle("A1:{$end}1")
             ->applyFromArray($styleJudul);
-        $char = range('A', 'F');
+        $char = range('A', $end);
         foreach ($char as $abjad) {
             $spreadsheet->getActiveSheet()->getColumnDimension($abjad)->setAutoSize(true);
         }
