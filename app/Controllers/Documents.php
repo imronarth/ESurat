@@ -47,7 +47,7 @@ class Documents extends BaseController
             'sender' => ['nr' => 'setuju_nama', 'spk' => 'menyetujui'][$this->type] ?? 'pihak_nama',
             'senderLabel' => in_array($this->type, ['nr', 'spk'], true) ? 'Menyetujui' : 'Pihak Pertama',
             'recipientLabel' => $this->recipient === 'ditujukan' ? 'Ditujukan' : 'Pihak Kedua',
-            'headtitle' => $this->division === 'itbusol' ? 'Manager IT Bussines Solution' : $name,
+            'headtitle' => $this->division === 'itbusol' ? $this->busolTitle() : $name,
             'title' => $title, 'title_view' => $name . ' | ' . $this->label,
             'isi' => 'documents/' . $view, 'url' => '/' . $this->prefix,
             'prefix' => $this->prefix, 'folder' => $this->folder,
@@ -248,9 +248,15 @@ class Documents extends BaseController
         return $this->insertRows($rows, false);
     }
 
+    private function busolTitle(): string
+    {
+        return in_array($this->type, ['wo', 'pc', 'pks', 'fpsti'], true)
+            ? 'Manager IT Busol' : 'Manager IT Bussines Solution';
+    }
+
     public function viewExcel()
     {
-        $suffix = $this->division === 'itbusol' ? '' : ' ' . Registry::DIVISIONS[$this->division];
+        $suffix = $this->division === 'itbusol' ? ($this->type === 'ba' ? '' : ' ' . $this->busolTitle()) : ' ' . Registry::DIVISIONS[$this->division];
         return $this->page('export', 'Download Excel ' . $this->label . (in_array($this->type, ['nr', 'spk'], true) ? '' : $suffix));
     }
 
