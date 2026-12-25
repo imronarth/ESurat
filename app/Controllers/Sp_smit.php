@@ -752,12 +752,12 @@ class Sp_smit extends BaseController
                     $spreadsheet->getActiveSheet()
                         ->getStyle('N' . $column)
                         ->getNumberFormat()
-                        ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD);
+                        ->setFormatCode(\App\Libraries\ExcelExport::USD);
                 } else {
                     $spreadsheet->getActiveSheet()
                         ->getStyle('N' . $column)
                         ->getNumberFormat()
-                        ->setFormatCode(NumberFormat::FORMAT_CURRENCY_RP);
+                        ->setFormatCode(\App\Libraries\ExcelExport::RUPIAH);
                 }
                 $column++;
                 $no_urut++;
@@ -941,12 +941,12 @@ class Sp_smit extends BaseController
                     $spreadsheet->getActiveSheet()
                         ->getStyle('N' . $column)
                         ->getNumberFormat()
-                        ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD);
+                        ->setFormatCode(\App\Libraries\ExcelExport::USD);
                 } else {
                     $spreadsheet->getActiveSheet()
                         ->getStyle('N' . $column)
                         ->getNumberFormat()
-                        ->setFormatCode(NumberFormat::FORMAT_CURRENCY_RP);
+                        ->setFormatCode(\App\Libraries\ExcelExport::RUPIAH);
                 }
                 $column++;
                 $no_urut++;
@@ -965,7 +965,7 @@ class Sp_smit extends BaseController
             $spreadsheet->getActiveSheet()
                 ->getStyle('N2:N' . ($column - 1))
                 ->getNumberFormat()
-                ->setFormatCode(NumberFormat::FORMAT_CURRENCY_RP);
+                ->setFormatCode(\App\Libraries\ExcelExport::RUPIAH);
             // set tanggal
             $spreadsheet->getActiveSheet()
                 ->getStyle('B2:B' . ($column - 1))
@@ -1453,11 +1453,11 @@ class Sp_smit extends BaseController
         $spreadsheet->getActiveSheet()
             ->getStyle('A')
             ->getNumberFormat()
-            ->setFormatCode(NumberFormat::FORMAT_DATE_DDMMYYYY);
+            ->setFormatCode(\App\Libraries\ExcelExport::DATE);
         $spreadsheet->getActiveSheet()
             ->getStyle('K')
             ->getNumberFormat()
-            ->setFormatCode(NumberFormat::FORMAT_DATE_DDMMYYYY);
+            ->setFormatCode(\App\Libraries\ExcelExport::DATE);
         $spreadsheet->getActiveSheet()
             ->getStyle('I')
             ->getNumberFormat()

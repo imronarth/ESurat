@@ -946,12 +946,12 @@ class Spk_itprgs extends BaseController
                     $spreadsheet->getActiveSheet()
                         ->getStyle('G' . $column)
                         ->getNumberFormat()
-                        ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD);
+                        ->setFormatCode(\App\Libraries\ExcelExport::USD);
                 } else {
                     $spreadsheet->getActiveSheet()
                         ->getStyle('G' . $column)
                         ->getNumberFormat()
-                        ->setFormatCode(NumberFormat::FORMAT_CURRENCY_RP);
+                        ->setFormatCode(\App\Libraries\ExcelExport::RUPIAH);
                 }
                 $column++;
                 $no_urut++;
@@ -1114,12 +1114,12 @@ class Spk_itprgs extends BaseController
                     $spreadsheet->getActiveSheet()
                         ->getStyle('G' . $column)
                         ->getNumberFormat()
-                        ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD);
+                        ->setFormatCode(\App\Libraries\ExcelExport::USD);
                 } else {
                     $spreadsheet->getActiveSheet()
                         ->getStyle('G' . $column)
                         ->getNumberFormat()
-                        ->setFormatCode(NumberFormat::FORMAT_CURRENCY_RP);
+                        ->setFormatCode(\App\Libraries\ExcelExport::RUPIAH);
                 }
                 $column++;
                 $no_urut++;

@@ -135,6 +135,38 @@ final class ExcelExport
         }
     }
 
+    public function archive(string $scope, callable $load): string
+    {
+        $folders = ['smit' => 'Sr Manager IT', 'itprgs' => 'IT PRGS', 'itbusol' => 'IT Bussines Solution'];
+        $path = tempnam(WRITEPATH, 'backup');
+        $zip = new \ZipArchive();
+        try {
+            if ($zip->open($path, \ZipArchive::OVERWRITE) !== true) {
+                throw new \RuntimeException('Gagal membuat ZIP');
+            }
+            foreach (self::BOOKS as $division => $books) {
+                if ($scope !== 'all' && $division !== $scope) {
+                    continue;
+                }
+                $prefix = $scope === 'all' ? $folders[$division] . '/' : '';
+                foreach ($books as $type => [$filename]) {
+                    $bytes = $this->build($load($type, $division), $division, $type);
+                    if (!$zip->addFromString($prefix . $filename, $bytes)) {
+                        throw new \RuntimeException('Gagal menambahkan Excel');
+                    }
+                }
+            }
+            if (!$zip->close()) {
+                throw new \RuntimeException('Gagal menyimpan ZIP');
+            }
+            return file_get_contents($path);
+        } finally {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+    }
+
     public function build(array $data, string $division, string $type = 'ba'): string
     {
         $columns = $this->columns($type, $division);

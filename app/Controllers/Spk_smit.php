@@ -535,7 +535,7 @@ class Spk_smit extends BaseController
         $spreadsheet->getActiveSheet()
             ->getStyle('A')
             ->getNumberFormat()
-            ->setFormatCode(NumberFormat::FORMAT_DATE_DDMMYYYY);
+            ->setFormatCode(\App\Libraries\ExcelExport::DATE);
         $spreadsheet->getActiveSheet()
             ->getStyle('A1:G1')
             ->applyFromArray($styleJudul);
@@ -1002,12 +1002,12 @@ class Spk_smit extends BaseController
                     $spreadsheet->getActiveSheet()
                         ->getStyle('G' . $column)
                         ->getNumberFormat()
-                        ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD);
+                        ->setFormatCode(\App\Libraries\ExcelExport::USD);
                 } else {
                     $spreadsheet->getActiveSheet()
                         ->getStyle('G' . $column)
                         ->getNumberFormat()
-                        ->setFormatCode(NumberFormat::FORMAT_CURRENCY_RP);
+                        ->setFormatCode(\App\Libraries\ExcelExport::RUPIAH);
                 }
                 $column++;
                 $no_urut++;
@@ -1170,12 +1170,12 @@ class Spk_smit extends BaseController
                     $spreadsheet->getActiveSheet()
                         ->getStyle('G' . $column)
                         ->getNumberFormat()
-                        ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD);
+                        ->setFormatCode(\App\Libraries\ExcelExport::USD);
                 } else {
                     $spreadsheet->getActiveSheet()
                         ->getStyle('G' . $column)
                         ->getNumberFormat()
-                        ->setFormatCode(NumberFormat::FORMAT_CURRENCY_RP);
+                        ->setFormatCode(\App\Libraries\ExcelExport::RUPIAH);
                 }
                 $column++;
                 $no_urut++;

@@ -45,4 +45,27 @@ final class DocumentModel extends Model
         }
         return $query->orderBy('tanggal ASC, created_at ASC')->get()->getResultArray();
     }
+
+    public function backupRows(string $type, string $division): array
+    {
+        [, $table, $column] = \Config\Documents::TYPES[$type];
+        switch ($type) {
+            case 'nr':
+                $fields = 'No_Surat, tanggal AS tanggal, setuju_nama AS Menyetujui, ditujukan AS Ditujukan,
+                    perihal AS Perihal, keterangan AS Keterangan, lampiran AS Lampiran, created_at, dokumen, pic';
+                break;
+            case 'sp':
+                $fields = 'no_sp3, tanggal, gl_account, po, sa, cost_ctr, no_kontrak, ditujukan_nama AS ditujukan,
+                    dari_nama AS dari, inf_byr, user_sp3, tot_sp3, lampiran, hc_give, keterangan, dokumen, created_at, pic, currency';
+                break;
+            case 'spk':
+                $fields = 'No_Surat, Tanggal, Menyetujui, Ditujukan, Perihal, Nominal, Keterangan,
+                    Lampiran, created_at, dokumen, pic, currency';
+                break;
+            default:
+                $fields = self::STANDARD_FIELDS;
+        }
+        return $this->db->table($table)->select($fields)->where($column, \Config\Documents::IDS[$division])
+            ->orderBy('tanggal ASC, created_at ASC')->get()->getResultArray();
+    }
 }

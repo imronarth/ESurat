@@ -1120,7 +1120,7 @@ class Fpsti_smit extends BaseController
         $spreadsheet->getActiveSheet()
             ->getStyle('A')
             ->getNumberFormat()
-            ->setFormatCode(NumberFormat::FORMAT_DATE_DDMMYYYY);
+            ->setFormatCode(\App\Libraries\ExcelExport::DATE);
         $spreadsheet->getActiveSheet()
             ->getStyle('A1:F1')
             ->applyFromArray($styleJudul);
