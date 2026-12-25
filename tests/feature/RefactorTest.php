@@ -19,6 +19,12 @@ final class RefactorTest extends ESuratTestCase
         unset($_POST['pic']);
     }
 
+    public function testConfirmationOnly(): void
+    {
+        $this->withSession($this->account('user1'))->get('ba_smit/delete/001/PHI53100/2026-S0')
+            ->assertSee('Batalkan nomor surat');
+    }
+
     public function testRejectsAmbiguousDelete(): void
     {
         $this->withSession($this->account('admin1'))->post('clear/delete', ['division' => 'all', 'type' => 'ba'])

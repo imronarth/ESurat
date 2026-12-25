@@ -9,9 +9,6 @@ class Clear extends BaseController
 {
     public function delete(?string $division = null, ?string $type = null)
     {
-        if ($this->request->getMethod() !== 'post') {
-            return $this->response->setStatusCode(405);
-        }
         $division = $division ?? $this->request->getPost('division');
         $type = $type ?? $this->request->getPost('type');
         if (!Documents::validScope($division, $type)) {

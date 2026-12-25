@@ -16,6 +16,13 @@
 
 <!-- jQuery 3 -->
 <script src="<?= base_url(); ?>/template/bower_components/jquery/dist/jquery.min.js"></script>
+<script>
+$(document).ajaxSend(function (_, xhr, options) {
+    if (!options.crossDomain && options.type === 'POST') {
+        xhr.setRequestHeader('<?= csrf_header() ?>', '<?= csrf_hash() ?>');
+    }
+});
+</script>
 <!-- Bootstrap 3.3.7 -->
 <script src="<?= base_url(); ?>/template/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
 <!-- DataTables -->

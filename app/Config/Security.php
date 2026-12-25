@@ -61,7 +61,8 @@ class Security extends BaseConfig
      *
      * @var bool
      */
-    public $regenerate = true;
+    // Keep forms valid across AJAX modal requests and repeated downloads.
+    public $regenerate = false;
 
     /**
      * --------------------------------------------------------------------------

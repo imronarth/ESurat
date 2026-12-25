@@ -21,222 +21,48 @@ $routes->setDefaultController('Home');
 $routes->setDefaultMethod('index');
 $routes->setTranslateURIDashes(false);
 $routes->set404Override(function () {
-    echo view('errors/view404');
+    service('response')->setStatusCode(404);
+    return view('errors/view404');
 });
-$routes->setAutoRoute(true);
+$routes->setAutoRoute(false);
 
-/*
- * --------------------------------------------------------------------
- * Route Definitions
- * --------------------------------------------------------------------
- */
-
-// We get a performance increase by specifying the default
-// route since we don't have to scan directories.
 $routes->get('/', 'Auth::index');
-$routes->get('/login', 'Auth::index');
+$routes->get('login', 'Auth::index');
+$routes->get('auth', 'Auth::index');
+$routes->post('login', 'Auth::loginProcess');
+$routes->post('auth/loginProcess', 'Auth::loginProcess');
+$routes->get('logout', 'Auth::logout');
+$routes->get('auth/logout', 'Auth::logout');
+$routes->get('home', 'Home::index');
+$routes->get('home/index', 'Home::index');
 
-
-// ba_smit
-// routes edit tanpa input
-$routes->addRedirect('/ba_smit/edit', 'ba_smit');
-// routes delete tanpa input
-$routes->addRedirect('/ba_smit/delete', 'ba_smit');
-// routes detail
-$routes->get('/ba_smit/(:segment)/(:segment)/(:segment)', 'Ba_smit::detail/$1/$2/$3');
-
-
-// ba_itprgs
-// routes edit tanpa input
-$routes->addRedirect('/ba_itprgs/edit', 'ba_itprgs');
-// routes delete tanpa input
-$routes->addRedirect('/ba_itprgs/delete', 'ba_itprgs');
-// routes detail
-$routes->get('/ba_itprgs/(:segment)/(:segment)/(:segment)', 'Ba_itprgs::detail/$1/$2/$3');
-
-// ba_itbusol
-// routes edit tanpa input
-$routes->addRedirect('/ba_itbusol/edit', 'ba_itbusol');
-// routes delete tanpa input
-$routes->addRedirect('/ba_itbusol/delete', 'ba_itbusol');
-// routes detail
-$routes->get('/ba_itbusol/(:segment)/(:segment)/(:segment)', 'Ba_itbusol::detail/$1/$2/$3');
-
-// nr_smit
-// routes edit tanpa input
-$routes->addRedirect('/nr_smit/edit', 'nr_smit');
-// routes delete tanpa input
-$routes->addRedirect('/nr_smit/delete', 'nr_smit');
-// routes detail
-$routes->get('/nr_smit/(:segment)/(:segment)/(:segment)', 'Nr_smit::detail/$1/$2/$3');
-
-// nr_itprgs
-// routes edit tanpa input
-$routes->addRedirect('/nr_itprgs/edit', 'nr_itprgs');
-// routes delete tanpa input
-$routes->addRedirect('/nr_itprgs/delete', 'nr_itprgs');
-// routes detail
-$routes->get('/nr_itprgs/(:segment)/(:segment)/(:segment)', 'Nr_itprgs::detail/$1/$2/$3');
-
-// nr_itbusol
-// routes edit tanpa input
-$routes->addRedirect('/nr_itbusol/edit', 'nr_itbusol');
-// routes delete tanpa input
-$routes->addRedirect('/nr_itbusol/delete', 'nr_itbusol');
-// routes detail
-$routes->get('/nr_itbusol/(:segment)/(:segment)/(:segment)', 'Nr_itbusol::detail/$1/$2/$3');
-
-// sp smit
-// routes detail
-$routes->get('/sp_smit/(:segment)/(:segment)/(:segment)', 'Sp_smit::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/sp_smit/edit', 'sp_smit');
-// routes delete tanpa input
-$routes->addRedirect('/sp_smit/delete', 'sp_smit');
-
-// sp itprgs
-// routes detail
-$routes->get('/sp_itprgs/(:segment)/(:segment)/(:segment)', 'Sp_itprgs::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/sp_itprgs/edit', 'sp_itprgs');
-// routes delete tanpa input
-$routes->addRedirect('/sp_itprgs/delete', 'sp_itprgs');
-
-// sp itbusol
-// routes detail
-$routes->get('/sp_itbusol/(:segment)/(:segment)/(:segment)', 'Sp_itbusol::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/sp_itbusol/edit', 'sp_itbusol');
-// routes delete tanpa input
-$routes->addRedirect('/sp_itbusol/delete', 'sp_itbusol');
-
-// spk smit
-// routes detail
-$routes->get('/spk_smit/(:segment)/(:segment)/(:segment)', 'Spk_smit::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/spk_smit/edit', 'spk_smit');
-// routes delete tanpa input
-$routes->addRedirect('/spk_smit/delete', 'spk_smit');
-
-// spk spk_itprgs
-// routes detail
-$routes->get('/spk_itprgs/(:segment)/(:segment)/(:segment)', 'Spk_itprgs::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/spk_itprgs/edit', 'spk_itprgs');
-// routes delete tanpa input
-$routes->addRedirect('/spk_itprgs/delete', 'spk_itprgs');
-
-// spk spk_itbusol
-// routes detail
-$routes->get('/spk_itbusol/(:segment)/(:segment)/(:segment)', 'Spk_itbusol::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/spk_itbusol/edit', 'spk_itbusol');
-// routes delete tanpa input
-$routes->addRedirect('/spk_itbusol/delete', 'spk_itbusol');
-
-// wo wo_smit
-// routes detail
-$routes->get('/wo_smit/(:segment)/(:segment)/(:segment)', 'Wo_smit::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/wo_smit/edit', 'wo_smit');
-// routes delete tanpa input
-$routes->addRedirect('/wo_smit/delete', 'wo_smit');
-
-// wo wo_itprgs
-// routes detail
-$routes->get('/wo_itprgs/(:segment)/(:segment)/(:segment)', 'Wo_itprgs::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/wo_itprgs/edit', 'wo_itprgs');
-// routes delete tanpa input
-$routes->addRedirect('/wo_itprgs/delete', 'wo_itprgs');
-
-// wo wo_itbusol
-// routes detail
-$routes->get('/wo_itbusol/(:segment)/(:segment)/(:segment)', 'Wo_itbusol::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/wo_itbusol/edit', 'wo_itbusol');
-// routes delete tanpa input
-$routes->addRedirect('/wo_itbusol/delete', 'wo_itbusol');
-
-// pc pc_smit
-// routes detail
-$routes->get('/pc_smit/(:segment)/(:segment)/(:segment)', 'Pc_smit::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/pc_smit/edit', 'pc_smit');
-// routes delete tanpa input
-$routes->addRedirect('/pc_smit/delete', 'pc_smit');
-
-// pc pc_itprgs
-// routes detail
-$routes->get('/pc_itprgs/(:segment)/(:segment)/(:segment)', 'Pc_itprgs::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/pc_itprgs/edit', 'pc_itprgs');
-// routes delete tanpa input
-$routes->addRedirect('/pc_itprgs/delete', 'pc_itprgs');
-
-// pc pc_itbusol
-// routes detail
-$routes->get('/pc_itbusol/(:segment)/(:segment)/(:segment)', 'Pc_itbusol::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/pc_itbusol/edit', 'pc_itbusol');
-// routes delete tanpa input
-$routes->addRedirect('/pc_itbusol/delete', 'pc_itbusol');
-
-// pks pks_smit
-// routes detail
-$routes->get('/pks_smit/(:segment)/(:segment)/(:segment)', 'Pks_smit::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/pks_smit/edit', 'pks_smit');
-// routes delete tanpa input
-$routes->addRedirect('/pks_smit/delete', 'pks_smit');
-
-// pks pks_itprgs
-// routes detail
-$routes->get('/pks_itprgs/(:segment)/(:segment)/(:segment)', 'Pks_itprgs::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/pks_itprgs/edit', 'pks_itprgs');
-// routes delete tanpa input
-$routes->addRedirect('/pks_itprgs/delete', 'pks_itprgs');
-
-// pks pks_itbusol
-// routes detail
-$routes->get('/pks_itbusol/(:segment)/(:segment)/(:segment)', 'Pks_itbusol::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/pks_itbusol/edit', 'pks_itbusol');
-// routes delete tanpa input
-$routes->addRedirect('/pks_itbusol/delete', 'pks_itbusol');
-
-// fpsti fpsti_smit
-// routes detail
-$routes->get('/fpsti_smit/(:segment)/(:segment)/(:segment)', 'Fpsti_smit::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/fpsti_smit/edit', 'fpsti_smit');
-// routes delete tanpa input
-$routes->addRedirect('/fpsti_smit/delete', 'fpsti_smit');
-
-// fpsti fpsti_itprgs
-// routes detail
-$routes->get('/fpsti_itprgs/(:segment)/(:segment)/(:segment)', 'Fpsti_itprgs::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/fpsti_itprgs/edit', 'fpsti_itprgs');
-// routes delete tanpa input
-$routes->addRedirect('/fpsti_itprgs/delete', 'fpsti_itprgs');
-
-// fpsti fpsti_itbusol
-// routes detail
-$routes->get('/fpsti_itbusol/(:segment)/(:segment)/(:segment)', 'Fpsti_itbusol::detail/$1/$2/$3');
-// routes edit tanpa input
-$routes->addRedirect('/fpsti_itbusol/edit', 'fpsti_itbusol');
-// routes delete tanpa input
-$routes->addRedirect('/fpsti_itbusol/delete', 'fpsti_itbusol');
-
-
-// logout
-$routes->get('/logout', 'Auth::logout');
-
-
-// edit user
-$routes->get('/user/edit/(:alphanum)', 'User::edit/$1');
+foreach (['user', 'kodesurat', 'jenissurat', 'baganorg'] as $section) {
+    $controller = ucfirst($section);
+    $routes->get($section, $controller . '::index');
+    $routes->post("$section/save", $controller . '::save');
+    if ($section !== 'user') {
+        $routes->post("$section/edit", $controller . '::edit');
+        $routes->get("$section/history", $controller . '::history');
+        $routes->get("$section/ajaxDataHistory", $controller . '::ajaxDataHistory');
+    }
+}
+$routes->get('baganorg/names', 'Baganorg::names');
+$routes->get('baganorg/ajaxDataTables', 'Baganorg::ajaxDataTables');
+$routes->get('user/create', 'User::create');
+$routes->get('user/riwayat', 'User::riwayat');
+$routes->get('user/ajaxModalRiwayat', 'User::ajaxModalRiwayat');
+$routes->post('user/editpwd', 'User::editpwd');
+$routes->post('user/callback', 'User::callback');
+$routes->get('user/destroy/(:segment)', 'Confirm::user/$1');
+$routes->post('user/destroy/(:segment)', 'User::destroy/$1');
+$routes->get('profil', 'Profil::current');
+$routes->get('profil/changepwd', 'Profil::changepwd');
+foreach (['profil', 'user'] as $section) {
+    $controller = ucfirst($section);
+    $routes->get("$section/edit/(:segment)", $controller . '::edit/$1');
+    $routes->post("$section/update/(:segment)", $controller . '::update/$1');
+    $routes->post("$section/simpanpwd", $controller . '::simpanpwd');
+}
 
 foreach (['dokumen', 'excel', 'clear'] as $section) {
     $routes->get($section, 'Backup::page/' . $section);
@@ -263,6 +89,25 @@ foreach (config('Documents')->prefixes as $prefix => $doc) {
     $routes->post("dokumen/$legacy", "Backup::download/$division/$type");
     $routes->post("clear/$legacy", "Clear::delete/$division/$type");
 
+    $controller = ucfirst($prefix);
+    $routes->get("$prefix/index", $controller . '::index');
+    $routes->get($prefix, $controller . '::index');
+    foreach (['ajaxDataTables', 'ajaxDatatables', 'create', 'createbd', 'multiple', 'viewExcel'] as $action) {
+        $routes->get("$prefix/$action", $controller . '::' . $action);
+    }
+    $routes->get("$prefix/template_excel", (ucfirst($type) . '_smit') . '::template_excel');
+    foreach (['save', 'savebd', 'save_multiple', 'excel'] as $action) {
+        $routes->post("$prefix/$action", $controller . '::' . $action);
+    }
+    $routes->get("$prefix/edit/$number", $controller . '::edit/$1/$2/$3');
+    $routes->post("$prefix/update/$number", $controller . '::update/$1/$2/$3');
+    foreach (['delete', 'deldoc'] as $action) {
+        $routes->get("$prefix/$action/$number", "Confirm::document/$prefix/$action/" . '$1/$2/$3');
+        $routes->post("$prefix/$action/$number", $controller . '::' . $action . '/$1/$2/$3');
+    }
+    $routes->addRedirect("$prefix/edit", $prefix);
+    $routes->addRedirect("$prefix/delete", $prefix);
+    $routes->get("$prefix/$number", $controller . '::detail/$1/$2/$3');
 }
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {

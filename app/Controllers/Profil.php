@@ -12,6 +12,10 @@ class Profil extends BaseController
     {
         $this->UserModel = new UserModel();
     }
+    public function current()
+    {
+        return $this->edit(userLogin()->username);
+    }
     // edit profil
     public function edit($username)
     {

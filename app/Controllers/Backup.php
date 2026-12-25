@@ -10,9 +10,6 @@ class Backup extends BaseController
 {
     public function page(string $section)
     {
-        if (session('hak_akses') !== 'Admin') {
-            return redirect()->to('/home');
-        }
         $titles = ['dokumen' => 'Backup Data Dokumen', 'excel' => 'Backup Data Surat', 'clear' => 'Hapus Data'];
         $title = $titles[$section];
         return view('layout/v_wrapper', [
@@ -39,9 +36,6 @@ class Backup extends BaseController
 
     public function download(?string $division = null, ?string $type = null)
     {
-        if (session('hak_akses') !== 'Admin' || $this->request->getMethod() !== 'post') {
-            return $this->response->setStatusCode(403);
-        }
         $division = $division ?? $this->request->getPost('division');
         $type = $type ?? $this->request->getPost('type');
         if (!Documents::validScope($division, $type)) {
