@@ -1,63 +1,51 @@
-# CodeIgniter 4 Application Starter
+# ESurat
 
-## What is CodeIgniter?
+ESurat is a web app for numbering and managing office documents. It covers meeting minutes, work orders, project charters, agreements, and payment requests. Users can attach files, import and export spreadsheets, and view document counts by department on the dashboard.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](http://codeigniter.com).
+The app uses CodeIgniter 4 with PHP 7.4 and Apache inside a Podman container. MariaDB stores the records. Host Nginx forwards requests from `http://esurat.local` to the app.
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+## Install on Linux
 
-More information about the plans for version 4 can be found in [the announcement](http://forum.codeigniter.com/thread-62615.html) on the forums.
+You need Podman, `podman-compose`, and Nginx. The hostname setup requires `sudo` access.
 
-The user guide corresponding to this version of the framework can be found
-[here](https://codeigniter4.github.io/userguide/).
+1. Clone the project using the personal GitHub SSH alias configured on your machine.
 
-## Installation & updates
+   ```sh
+   git clone -b imron/esurat-docker git@github-personal:imronarth/ESurat.git
+   cd ESurat
+   ```
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+2. Build and start the app and database.
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+   ```sh
+   podman-compose up --build -d
+   podman-compose ps
+   ```
 
-## Setup
+   On the first start with a new database volume, MariaDB runs [the schema file](docker/db/01-schema.sql) and adds the reference data. The schema was rebuilt from the application code. Historical records are unavailable.
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+3. Add the hostname and install the Nginx site config.
 
-## Important Change with index.php
+   ```sh
+   grep -qE '^127\.0\.0\.1[[:space:]]+esurat\.local([[:space:]]|$)' /etc/hosts ||
+     printf '127.0.0.1 esurat.local\n' | sudo tee -a /etc/hosts
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+   sudo install -m 644 docker/nginx/esurat.local.conf /etc/nginx/servers/esurat.local.conf
+   sudo nginx -t && sudo systemctl start nginx && sudo systemctl reload nginx
+   ```
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+   The example assumes your Nginx config includes `servers/*.conf`. On a different setup, install [the site config](docker/nginx/esurat.local.conf) in a directory your Nginx already includes.
 
-**Please** read the user guide for a better explanation of how CI4 works!
+4. Once the app and database are running, create the sample users. Run this once per fresh database.
 
-## Repository Management
+   ```sh
+   podman-compose exec app php spark db:seed UsersSeeder
+   ```
 
-We use Github issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+   Open [http://esurat.local](http://esurat.local) and sign in with `admin1` as both the username and password. Change the sample passwords before sharing the app.
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+## Troubleshooting
 
-## Server Requirements
-
-PHP version 7.3 or higher is required, with the following extensions installed:
-
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
-
-Additionally, make sure that the following extensions are enabled in your PHP:
-
-- json (enabled by default - don't turn it off)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php)
-- xml (enabled by default - don't turn it off)
+- **Nginx welcome page** — Check that Nginx loaded the `esurat.local` site and that you opened `http://esurat.local`.
+- **502 Bad Gateway** — Run `podman-compose ps` and `podman-compose logs app db`. The app needs to be running on host port `8080`.
+- **Database tables missing** — The schema runs only when MariaDB initializes a new database volume. Check `podman-compose logs db` before making any changes to an existing volume.
