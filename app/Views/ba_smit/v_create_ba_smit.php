@@ -42,25 +42,9 @@
                             </div>
                         </div>
                         <!-- pihak kedua -->
-                        <div class="form-group <?= $validation->getError('pihakkedua') ? 'has-error' : ''; ?>">
-                            <label for="pihakkedua" class="col-sm-2 col-form-label">Pihak Kedua<span style="color: red;">*</span></label>
-                            <div class="col-sm-10">
-                                <input maxlength="50" type="text" class="form-control" id="pihakkedua" name="pihakkedua" value="<?= old('pihakkedua'); ?>">
-                                <div class="invalid-feedback help-block">
-                                    <?= $validation->getError('pihakkedua'); ?>
-                                </div>
-                            </div>
-                        </div>
+                        <?= field_text('pihakkedua', ['label' => 'Pihak Kedua', 'maxlength' => 50, 'required' => true]) ?>
                         <!-- perihal -->
-                        <div class="form-group <?= ($validation->hasError('perihal')) ? 'has-error' : ''; ?>">
-                            <label for="perihal" class="col-sm-2 col-form-label">Perihal<span style="color: red;">*</span></label>
-                            <div class="col-sm-10">
-                                <input maxlength="300" type="text" class="form-control" id="perihal" name="perihal" value="<?= old('perihal'); ?>">
-                                <div class="invalid-feedback help-block">
-                                    <?= $validation->getError('perihal'); ?>
-                                </div>
-                            </div>
-                        </div>
+                        <?= field_text('perihal', ['label' => 'Perihal', 'maxlength' => 300, 'required' => true]) ?>
                         <!-- PIC -->
                         <div class="form-group <?= ($validation->hasError('pic')) ? 'has-error' : ''; ?>">
                             <label for="pic" class="col-sm-2 col-form-label">PIC<span style="color: red;">*</span></label>

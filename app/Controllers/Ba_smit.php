@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Validation\DocumentRequest;
+
 use App\Controllers\BaseController;
 use App\Models\BeritaAcaraModel;
 use \Hermawan\DataTables\DataTable;
@@ -117,7 +119,7 @@ class Ba_smit extends BaseController
             'title' => 'Tambah Berita Acara',
             'title_view' => 'Senior Manager IT | Berita Acara',
             'isi' => 'ba_smit/v_create_ba_smit',
-            'validation' => \Config\Services::validation(),
+            'validation' => new \App\Libraries\FormErrors(),
             'url' => '/ba_smit',
             'namapihak1' => $this->db->table('bagan_org')->select('nama_bagan')->where('id_bo', '1')->get()->getRowArray(),
             'ket' => $this->db->table('users')->select('nama_user')->where('deleted_at IS NULL')->orderBy('id_user')->get()->getResultArray(),
@@ -128,40 +130,7 @@ class Ba_smit extends BaseController
     // save data untuk form
     public function save()
     {
-        if (!$this->validate([
-            'tanggal' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'Tanggal Harus Diisi'
-                ]
-            ],
-            'pihakkedua' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'Pihak Kedua Harus Diisi'
-                ]
-            ],
-            'perihal' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'Perihal Harus Diisi'
-                ]
-            ],
-            'pic' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'PIC Harus Diisi'
-                ]
-            ],
-            'dokumen' => [
-                'rules' => 'ext_in[dokumen,pdf]|max_size[dokumen,6144]|mime_in[dokumen,application/pdf]',
-                'errors' => [
-                    'ext_in' => 'Format file harus .pdf',
-                    'mime_in' => 'Format file harus .pdf',
-                    'max_size' => 'File tidak boleh diatas 6MB'
-                ]
-            ]
-        ])) {
+        if (!$this->validateRequest(DocumentRequest::create())) {
             return redirect()->to('/ba_smit/create')->withInput();
         }
         // get id by hidden input
@@ -468,20 +437,7 @@ class Ba_smit extends BaseController
             }
             return $this->response->download($fileName, $file_content); //taroh nama dan konten filenya download
         } elseif ($option == 'Tanggal') {
-            if (!$this->validate([
-                'tanggalawal' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Tanggal Awal Harus Diisi'
-                    ]
-                ],
-                'tanggalakhir' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Tanggal Akhir Harus Diisi'
-                    ]
-                ],
-            ])) {
+            if (!$this->validateRequest(DocumentRequest::export())) {
                 return redirect()->to("/ba_smit/viewExcel")->withInput();
             }
             $tgl1 = $this->request->getPost('tanggalawal');
@@ -633,7 +589,7 @@ class Ba_smit extends BaseController
             'title_view' => 'Senior Manager IT | Berita Acara',
             'isi' => 'ba_smit/v_edit_ba_smit',
             'berita' => $this->BeritaAcaraModel->getData($url)->getRowArray(),
-            'validation' => \Config\Services::validation(),
+            'validation' => new \App\Libraries\FormErrors(),
             'url' => '/ba_smit',
             'ket' => $this->db->table('users')->select('nama_user')->where('deleted_at IS NULL')->orderBy('id_user')->get()->getResultArray(),
         ];
@@ -647,90 +603,11 @@ class Ba_smit extends BaseController
     {
         $url = $id1 . '/' . $id2 . '/' . $id3;
         if ($url == $this->request->getPost('no_surat')) {
-            if (!$this->validate([
-                'no_surat' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'No Surat Harus Diisi'
-                    ]
-                ],
-                'tanggal' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Tanggal Harus Diisi'
-                    ]
-                ],
-                'pihakkedua' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Pihak Kedua Harus Diisi'
-                    ]
-                ],
-                'perihal' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Perihal Harus Diisi'
-                    ]
-                ],
-                'pic' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'PIC Harus Diisi'
-                    ]
-                ],
-                'dokumen' => [
-                    'rules' => 'ext_in[dokumen,pdf]|max_size[dokumen,6144]|mime_in[dokumen,application/pdf]',
-                    'errors' => [
-                        'ext_in' => 'Format file harus .pdf',
-                        'mime_in' => 'Format file harus .pdf',
-                        'max_size' => 'File tidak boleh diatas 6MB'
-                    ]
-                ]
-            ])) {
+            if (!$this->validateRequest(DocumentRequest::update())) {
                 return redirect()->to("/ba_smit/edit/{$url}")->withInput();
             }
         } else {
-            if (!$this->validate([
-                'no_surat' => [
-                    'rules' => 'required|is_unique[berita_acara.No_Surat]',
-                    'errors' => [
-                        'required' => 'No Surat Harus Diisi',
-                        'is_unique' => 'No Surat Sudah Ada'
-                    ]
-                ],
-                'tanggal' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Tanggal Harus Diisi'
-                    ]
-                ],
-                'pihakkedua' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Pihak Kedua Harus Diisi'
-                    ]
-                ],
-                'perihal' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Perihal Harus Diisi'
-                    ]
-                ],
-                'pic' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'PIC Harus Diisi'
-                    ]
-                ],
-                'dokumen' => [
-                    'rules' => 'ext_in[dokumen,pdf]|max_size[dokumen,6144]|mime_in[dokumen,application/pdf]',
-                    'errors' => [
-                        'ext_in' => 'Format file harus .pdf',
-                        'mime_in' => 'Format file harus .pdf',
-                        'max_size' => 'File tidak boleh diatas 6MB'
-                    ]
-                ]
-            ])) {
+            if (!$this->validateRequest(DocumentRequest::renumber())) {
                 return redirect()->to("/ba_smit/edit/{$url}")->withInput();
             }
         }
@@ -771,7 +648,7 @@ class Ba_smit extends BaseController
             'title' => 'Tambah Banyak Berita Acara',
             'title_view' => 'Senior Manager IT | Berita Acara',
             'isi' => 'ba_smit/v_create_multiple_ba_smit',
-            'validation' => \Config\Services::validation(),
+            'validation' => new \App\Libraries\FormErrors(),
             'url' => '/ba_smit',
         ];
 
@@ -786,15 +663,7 @@ class Ba_smit extends BaseController
             return $d && $d->format($format) === $date;
         }
         // form validation
-        if (!$this->validate([
-            'lampiran' => [
-                'rules' => 'uploaded[lampiran]|ext_in[lampiran,xls,xlsx]',
-                'errors' => [
-                    'uploaded' => 'Excel harus diupload terlebih dahulu',
-                    'ext_in' => 'Format file harus .xls atau xlsx',
-                ]
-            ]
-        ])) {
+        if (!$this->validateRequest(DocumentRequest::multiple())) {
             return redirect()->to("/ba_smit/multiple")->withInput();
         }
         // get file
@@ -1145,7 +1014,7 @@ class Ba_smit extends BaseController
             'title' => 'Download Excel Berita Acara Senior Manager IT',
             'title_view' => 'Senior Manager IT | Berita Acara',
             'isi' => 'ba_smit/v_excel_print_ba_smit',
-            'validation' => \Config\Services::validation(),
+            'validation' => new \App\Libraries\FormErrors(),
             'url' => '/ba_smit',
         ];
         return view('layout/v_wrapper', $data);
@@ -1164,7 +1033,7 @@ class Ba_smit extends BaseController
             'title' => 'Tambah Berita Acara Back Date',
             'title_view' => 'Senior Manager IT | Berita Acara Back Date',
             'isi' => 'ba_smit/v_create_ba_smit_back_date',
-            'validation' => \Config\Services::validation(),
+            'validation' => new \App\Libraries\FormErrors(),
             'url' => '/ba_smit',
             'namapihak1' => $this->db->table('bagan_org')->select('nama_bagan')->where('id_bo', '1')->get()->getRowArray(),
             'ket' => $this->db->table('users')->select('nama_user')->where('deleted_at IS NULL')->orderBy('id_user')->get()->getResultArray(),
@@ -1175,40 +1044,7 @@ class Ba_smit extends BaseController
     }
     public function savebd()
     {
-        if (!$this->validate([
-            'tanggal' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'Tanggal Harus Diisi'
-                ]
-            ],
-            'pihakkedua' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'Pihak Kedua Harus Diisi'
-                ]
-            ],
-            'perihal' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'Perihal Harus Diisi'
-                ]
-            ],
-            'pic' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'PIC Harus Diisi'
-                ]
-            ],
-            'dokumen' => [
-                'rules' => 'ext_in[dokumen,pdf]|max_size[dokumen,6144]|mime_in[dokumen,application/pdf]',
-                'errors' => [
-                    'ext_in' => 'Format file harus .pdf',
-                    'mime_in' => 'Format file harus .pdf',
-                    'max_size' => 'File tidak boleh diatas 6MB'
-                ]
-            ]
-        ])) {
+        if (!$this->validateRequest(DocumentRequest::create())) {
             return redirect()->to('/ba_smit/createbd')->withInput();
         }
         // get id by hidden input

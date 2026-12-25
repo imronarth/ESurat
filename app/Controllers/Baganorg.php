@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Validation\SettingRequest;
+
 use App\Controllers\BaseController;
 use App\Models\KBOModel;
 use Hermawan\DataTables\DataTable;
@@ -98,14 +100,7 @@ class Baganorg extends BaseController
     {
         if ($this->request->isAJAX()) {
             $validation = \Config\Services::validation();
-            $valid = $this->validate([
-                'nama_bagan' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Nama Bagan harus diisi',
-                    ]
-                ],
-            ]);
+            $valid = $this->validateRequest(SettingRequest::baganOrg());
             if (!$valid) {
                 $msg = [
                     "error" => [

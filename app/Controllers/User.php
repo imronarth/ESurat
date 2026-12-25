@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Validation\UserRequest;
+
 use App\Controllers\BaseController;
 use App\Models\UserModel;
 use Hermawan\DataTables\DataTable;
@@ -52,7 +54,7 @@ class User extends BaseController
             'title' => 'Tambah User',
             'title_view' => 'User | Tabel User',
             'isi' => 'user/v_create_user',
-            'validation' => \Config\Services::validation(),
+            'validation' => new \App\Libraries\FormErrors(),
             'url' => '/user',
             'option' => $option,
         ];
@@ -61,43 +63,7 @@ class User extends BaseController
     // save
     public function save()
     {
-        if (!$this->validate([
-            'nama' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'Nama Harus Diisi'
-                ]
-            ],
-            'username' => [
-                'rules' => 'required|is_unique[users.username]|min_length[5]',
-                'errors' => [
-                    'required' => 'Username Harus Diisi',
-                    'is_unique' => 'Username Sudah Terpakai',
-                    "min_length" => "Username Minimal 5 Karakter"
-                ]
-            ],
-            'password' => [
-                'rules' => 'required|min_length[5]',
-                'errors' => [
-                    'required' => 'Password Harus Diisi',
-                    "min_length" => "Password Minimal 5 Karakter"
-                ]
-            ],
-            'hakakses' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'Hak Akses Harus Diisi',
-                ]
-            ],
-            'foto' => [
-                'rules' => 'ext_in[foto,png,jpg,jpeg]|max_size[foto,2048]|mime_in[foto,image/png,image/jpg,image/jpeg]',
-                'errors' => [
-                    'ext_in' => 'Format file harus .png,jpg,jpeg',
-                    'mime_in' => 'Format file harus .png,jpg,jpeg',
-                    'max_size' => 'File tidak boleh diatas 2MB'
-                ]
-            ]
-        ])) {
+        if (!$this->validateRequest(UserRequest::create())) {
             return redirect()->to(site_url('user/create'))->withInput();
         }
         // hash password
@@ -143,7 +109,7 @@ class User extends BaseController
             'title_view' => 'User | Tabel User',
             'isi' => 'user/v_edit_user',
             'user' => $this->UserModel->where(['username' => $url])->first(),
-            'validation' => \Config\Services::validation(),
+            'validation' => new \App\Libraries\FormErrors(),
             'url' => '/user',
             'option' => $option,
         ];
@@ -157,56 +123,11 @@ class User extends BaseController
     {
         $url = $username;
         if ($url == $this->request->getPost('username')) {
-            if (!$this->validate([
-                'nama' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Nama Harus Diisi'
-                    ]
-                ],
-                'username' => [
-                    'rules' => 'required|min_length[5]',
-                    'errors' => [
-                        'required' => 'Username Harus Diisi',
-                        "min_length" => "Username Minimal 5 Karakter"
-                    ]
-                ],
-                'foto' => [
-                    'rules' => 'ext_in[foto,png,jpg,jpeg]|max_size[foto,2048]|mime_in[foto,image/png,image/jpg,image/jpeg]',
-                    'errors' => [
-                        'ext_in' => 'Format file harus .png,jpg,jpeg',
-                        'mime_in' => 'Format file harus .png,jpg,jpeg',
-                        'max_size' => 'File tidak boleh diatas 2MB'
-                    ]
-                ],
-            ])) {
+            if (!$this->validateRequest(UserRequest::update())) {
                 return redirect()->to("/user/edit/{$url}")->withInput();
             }
         } else {
-            if (!$this->validate([
-                'nama' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Nama Harus Diisi'
-                    ]
-                ],
-                'username' => [
-                    'rules' => 'required|is_unique[users.username]|min_length[5]',
-                    'errors' => [
-                        'required' => 'Username Harus Diisi',
-                        'is_unique' => 'Username Sudah Terpakai',
-                        "min_length" => "Username Minimal 5 Karakter"
-                    ]
-                ],
-                'foto' => [
-                    'rules' => 'ext_in[foto,png,jpg,jpeg]|max_size[foto,2048]|mime_in[foto,image/png,image/jpg,image/jpeg]',
-                    'errors' => [
-                        'ext_in' => 'Format file harus .png,jpg,jpeg',
-                        'mime_in' => 'Format file harus .png,jpg,jpeg',
-                        'max_size' => 'File tidak boleh diatas 2MB'
-                    ]
-                ],
-            ])) {
+            if (!$this->validateRequest(UserRequest::rename())) {
                 return redirect()->to("/user/edit/{$url}")->withInput();
             }
         }
@@ -256,22 +177,7 @@ class User extends BaseController
     {
         if ($this->request->isAJAX()) {
             $validation = \Config\Services::validation();
-            $valid = $this->validate([
-                'newpass' => [
-                    'rules' => 'required|min_length[5]',
-                    'errors' => [
-                        'required' => 'Password harus diisi',
-                        'min_length' => 'Password minimal 5 karakter'
-                    ]
-                ],
-                'renewpass' => [
-                    'rules' => 'required|matches[newpass]',
-                    'errors' => [
-                        'required' => 'Konfirmasi Password Harus Diisi',
-                        'matches' => 'Password Tidak Match'
-                    ]
-                ],
-            ]);
+            $valid = $this->validateRequest(UserRequest::password());
             if (!$valid) {
                 $msg = [
                     "error" => [

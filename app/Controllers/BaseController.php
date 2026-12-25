@@ -35,7 +35,7 @@ class BaseController extends Controller
      *
      * @var array
      */
-    protected $helpers = ['custom','form'];
+    protected $helpers = ['custom', 'form', 'field'];
 
     /**
      * Constructor.
@@ -49,5 +49,17 @@ class BaseController extends Controller
 
         // E.g.: $this->session = \Config\Services::session();
         $this->db = \Config\Database::connect();
+    }
+
+    protected function validateRequest(array $rules): bool
+    {
+        if ($this->validate($rules)) {
+            return true;
+        }
+
+        if (!$this->request->isAJAX()) {
+            session()->setFlashdata('errors', $this->validator->getErrors());
+        }
+        return false;
     }
 }

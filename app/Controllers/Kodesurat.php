@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Validation\SettingRequest;
+
 use App\Controllers\BaseController;
 use App\Models\SuratModel;
 use Hermawan\DataTables\DataTable;
@@ -65,20 +67,7 @@ class Kodesurat extends BaseController
     {
         if ($this->request->isAJAX()) {
             $validation = \Config\Services::validation();
-            $valid = $this->validate([
-                'nama_surat' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Nama Surat harus diisi',
-                    ]
-                ],
-                'kode_surat' => [
-                    'rules' => 'customAlpha|permit_empty',
-                    'errors' => [
-                        'customAlpha' =>'Kode tidak boleh berisi angka',
-                    ]
-                ],
-            ]);
+            $valid = $this->validateRequest(SettingRequest::kodeSurat());
             if (!$valid) {
                 $msg = [
                     "error" => [

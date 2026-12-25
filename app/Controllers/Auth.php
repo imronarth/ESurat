@@ -2,33 +2,20 @@
 
 namespace App\Controllers;
 
-// use App\Models\NotulenRapatModel;
+use App\Validation\AuthRequest;
 
 class Auth extends BaseController
 {
     public function index()
     {
         $data = [
-            'validation' => \Config\Services::validation(),
+            'validation' => new \App\Libraries\FormErrors(),
         ];
         return view('v_login', $data);
     }
     public function loginProcess()
     {
-        if (!$this->validate([
-            'username' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'Username Kosong'
-                ]
-            ],
-            'password' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'Password Kosong'
-                ]
-            ]
-        ])) {
+        if (!$this->validateRequest(AuthRequest::login())) {
             return redirect()->to(site_url('/login'))->withInput();
         }
         $post = $this->request->getPost();
@@ -43,8 +30,9 @@ class Auth extends BaseController
                     'id_user' => $user['id_user'],
                     'hak_akses' => $user['hak_akses']
                 ];
+                session()->regenerate(true);
                 session()->set($params);
-                return redirect()->to(site_url('/home'))->withInput()->with('message', "Anda Berhasil Login " . userLogin()->nama_user . ", dengan Hak Akses sebagai " . userLogin()->hak_akses);
+                return redirect()->to(site_url('/home'))->with('message', "Anda Berhasil Login " . userLogin()->nama_user . ", dengan Hak Akses sebagai " . userLogin()->hak_akses);
             } else {
                 return redirect()->to(site_url('/login'))->withInput()->with('error', 'Password Tidak Sesuai');
             }
@@ -54,8 +42,8 @@ class Auth extends BaseController
     }
     public function logout()
     {
-        session()->remove('id_user');
-        session()->remove('hak_akses');
+        session()->destroy();
+        $_SESSION = [];
         return redirect()->to(site_url('/login'));
     }
 }

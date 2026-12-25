@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Validation\SettingRequest;
+
 use App\Controllers\BaseController;
 use App\Models\JenisModel;
 use Hermawan\DataTables\DataTable;
@@ -71,20 +73,7 @@ class Jenissurat extends BaseController
     {
         if ($this->request->isAJAX()) {
             $validation = \Config\Services::validation();
-            $valid = $this->validate([
-                'nama_jenis' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Nama Surat harus diisi',
-                    ]
-                ],
-                'kode_jenis' => [
-                    'rules' => 'required',
-                    'errors' => [
-                        'required' => 'Kode Jenis harus diisi',
-                    ]
-                ],
-            ]);
+            $valid = $this->validateRequest(SettingRequest::jenisSurat());
             if (!$valid) {
                 $msg = [
                     "error" => [

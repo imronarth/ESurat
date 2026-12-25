@@ -1,0 +1,21 @@
+<?php
+
+use App\Models\HomeModel;
+use CodeIgniter\Test\FeatureTestTrait;
+use Tests\Support\ESuratTestCase;
+
+final class RefactorTest extends ESuratTestCase
+{
+    use FeatureTestTrait;
+
+    public function testValidation(): void
+    {
+        // CI 4.1 mock POST sets the request only. withInput reads the PHP global.
+        $_POST['pic'] = 'Staff';
+        $response = $this->withSession($this->account('user1'))->post('ba_smit/save', ['pic' => 'Staff']);
+        $response->assertRedirectTo(site_url('ba_smit/create'));
+        $this->assertSame('Perihal Harus Diisi', session('errors')['perihal']);
+        $this->assertSame('Staff', old('pic'));
+        unset($_POST['pic']);
+    }
+}
