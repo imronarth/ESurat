@@ -1,0 +1,42 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      CI_ENVIRONMENT: production
+      app.baseURL: http://esurat.local/
+      database.default.hostname: db
+      database.default.database: newsurat
+      database.default.username: esurat
+      database.default.password: esurat_local
+      database.default.DBDriver: MySQLi
+    volumes:
+      - documents:/var/www/html/public/doc
+      - images:/var/www/html/public/template/dist/img
+      - writable:/var/www/html/writable
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: docker.io/library/mariadb:10.6
+    environment:
+      MARIADB_DATABASE: newsurat
+      MARIADB_USER: esurat
+      MARIADB_PASSWORD: esurat_local
+      MARIADB_ROOT_PASSWORD: esurat_root_local
+    volumes:
+      - database:/var/lib/mysql
+      - ./docker/db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -u root -p$$MARIADB_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  database:
+  documents:
+  images:
+  writable:
