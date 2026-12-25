@@ -11,7 +11,7 @@ You need Podman, `podman-compose`, and Nginx. The hostname setup requires `sudo`
 1. Clone the project using the personal GitHub SSH alias configured on your machine.
 
    ```sh
-   git clone -b imron/esurat-docker git@github-personal:imronarth/ESurat.git
+   git clone -b main git@github-personal:imronarth/ESurat.git
    cd ESurat
    ```
 
