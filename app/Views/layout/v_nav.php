@@ -97,14 +97,14 @@
                                 <li><a href="<?= site_url('user'); ?>"><i class="fa fa-user-plus"></i> Tambah User</a></li>
                             </ul>
                         </li>
-                        <li class="treeview">
+                        <li class="treeview<?= ($isi ?? '') === 'backup/form' ? ' active menu-open' : '' ?>">
                             <a href="#"><i class="fa fa-database"></i> <span>Backup &amp; Hapus Data</span>
                                 <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
                             </a>
                             <ul class="treeview-menu">
-                                <li><a href="<?= site_url('dokumen') ?>"><i class="fa fa-file-archive-o"></i> Backup Dokumen (ZIP)</a></li>
-                                <li><a href="<?= site_url('excel') ?>"><i class="fa fa-file-excel-o"></i> Backup Data (Excel)</a></li>
-                                <li><a href="<?= site_url('clear') ?>"><i class="fa fa-trash"></i> Hapus Data</a></li>
+                                <li<?= ($section ?? '') === 'dokumen' ? ' class="active"' : '' ?>><a href="<?= site_url('dokumen') ?>"><i class="fa fa-file-archive-o"></i> Backup Dokumen (ZIP)</a></li>
+                                <li<?= ($section ?? '') === 'excel' ? ' class="active"' : '' ?>><a href="<?= site_url('excel') ?>"><i class="fa fa-file-excel-o"></i> Backup Data (Excel)</a></li>
+                                <li<?= ($section ?? '') === 'clear' ? ' class="active"' : '' ?>><a href="<?= site_url('clear') ?>"><i class="fa fa-trash"></i> Hapus Data</a></li>
                             </ul>
                         </li>
                     <?php endif; ?>

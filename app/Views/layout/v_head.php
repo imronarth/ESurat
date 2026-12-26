@@ -20,6 +20,9 @@
     <link rel="stylesheet" href="<?= base_url(); ?>/template/dist/css/AdminLTE.min.css">
     <!-- My Css -->
     <link rel="stylesheet" href="<?= base_url(); ?>/template/css/style.css">
+    <?php if (($isi ?? '') === 'backup/form') : ?>
+        <link rel="stylesheet" href="<?= base_url('template/css/backup.css') ?>">
+    <?php endif ?>
     <!-- AdminLTE Skins. Choose a skin from the css/skins
     folder instead of downloading all of them to reduce the load. -->
     <link rel="stylesheet" href="<?= base_url(); ?>/template/dist/css/skins/_all-skins.min.css">
