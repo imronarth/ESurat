@@ -71,11 +71,11 @@ class Documents extends BaseController
     private function form(bool $backdate)
     {
         $last = $this->model->limitDate($this->id, 'DESC');
-        return $this->page('create', 'Tambah ' . $this->label . ($backdate ? ' Back Date' : ''), [
+        return $this->page('form', 'Tambah ' . $this->label . ($backdate ? ' Back Date' : ''), [
             'backdate' => $backdate,
             'payee' => $this->type === 'sp' ? $this->db->table('bagan_org')->getWhere(['id_bo' => 4])->getRowArray() : null,
-            'namapihak1' => $this->db->table('bagan_org')->getWhere(['id_bo' => $this->id])->getRowArray(),
-            'ket' => $this->people(),
+            'organisation' => $this->db->table('bagan_org')->getWhere(['id_bo' => $this->id])->getRowArray(),
+            'people' => $this->people(),
             'min_date' => $backdate ? $this->model->limitDate($this->id, 'ASC') : $last,
             'max_date' => $backdate && $last ? (new Time($last['Tanggal']))->subDays(1)->toDateString() : '',
         ]);
@@ -188,14 +188,14 @@ class Documents extends BaseController
     {
         $number = "$a/$b/$c";
         return $this->page('detail', in_array($this->type, ['nr', 'spk'], true) ? "Detail $number" : ($this->type === 'sp' ? "Detail SP3 $number" : "Detail $this->label $number"), [
-            'berita' => [$this->model->record($this->id, $number)],
+            'record' => $this->model->record($this->id, $number),
         ]);
     }
 
     public function edit($a, $b, $c)
     {
-        return $this->page('edit', 'Ubah ' . $this->label, [
-            'berita' => $this->model->record($this->id, "$a/$b/$c"), 'ket' => $this->people(),
+        return $this->page('form', 'Ubah ' . $this->label, [
+            'record' => $this->model->record($this->id, "$a/$b/$c"), 'people' => $this->people(),
         ]);
     }
 

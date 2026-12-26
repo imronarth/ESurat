@@ -40,7 +40,7 @@
                             <?php endforeach; ?>
                         </select>
                     </p>
-                    <table class="table table-striped table-bordered" id="berita" style="width: 100%;">
+                    <table class="table table-striped table-bordered" id="documents" style="width: 100%;">
                         <thead>
                             <tr class="table-primary">
                                 <?php foreach ($columns as $caption) : ?>
@@ -60,7 +60,7 @@
 
 <script>
     $(document).ready(function() {
-        table = $('#berita').DataTable({
+        table = $('#documents').DataTable({
             "language": {
                 "search": "Cari",
                 "lengthMenu": "Tampilkan _MENU_ data per halaman",

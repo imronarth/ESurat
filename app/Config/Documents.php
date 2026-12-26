@@ -23,7 +23,7 @@ final class Documents
         'fpsti' => ['Permintaan Sarana TI', 'fpsti', 'PihakPertama'],
     ];
 
-    // Only types with a verified shared workflow are routed to Documents.
+    // Document ID and import template filename for each route type.
     public const WORKFLOWS = [
         'sp' => [3, 'TemplateSP3.xlsx'],
         'fpsti' => [8, 'TemplateFPSTI.xlsx'],

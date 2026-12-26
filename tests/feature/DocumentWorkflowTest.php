@@ -150,4 +150,62 @@ final class DocumentWorkflowTest extends ESuratTestCase
             unlink($path);
         }
     }
+
+    public function documentTypes(): iterable
+    {
+        foreach (Documents::TYPES as $type => $definition) {
+            yield $type => [$type];
+        }
+    }
+
+    /** @dataProvider documentTypes */
+    public function testSharedPagesAndUpdate(string $type): void
+    {
+        $path = $type . '_smit';
+        $key = $type === 'sp' ? 'no_sp3' : 'no_surat';
+        $data = ['tanggal' => '2026-04-04', 'pic' => 'Sample staff'];
+        if ($type === 'sp') {
+            $this->paymentRecipient();
+            $data += ['gl_account' => 'GL', 'sa' => 'SA', 'cost_ctr' => 'CC', 'inf_byr' => 'Test',
+                'user_sp3' => 'Vendor', 'tot_sp3' => 350, 'currency' => 'USD'];
+        } else {
+            $data += [in_array($type, ['spk', 'nr'], true) ? 'ditujukan' : 'pihakkedua' => 'Partner', 'perihal' => 'Test'];
+            if ($type === 'spk') {
+                $data += ['nominal' => 350, 'currency' => 'USD'];
+            }
+        }
+        [$number] = (new DocumentNumber($this->db, 1, $type))->store([$data]);
+        $session = $this->account('admin1');
+        $this->withSession($session)->get("$path/$number")->assertSee('Sample staff');
+        $edit = $this->withSession($session)->get("$path/edit/$number");
+        $edit->assertSee('Sample staff');
+        $this->assertStringContainsString('name="' . $key . '"', $edit->getBody());
+        if (isset($data['currency'])) {
+            $edit->assertSee('350');
+            $data += ['jumlah' => '400', 'currency_jumlah' => 'IDR'];
+        }
+        if ($type === 'sp') {
+            $data['user'] = 'Vendor';
+        }
+        $data[$key] = $number;
+        $data['pic'] = 'Updated';
+        $this->withSession($session)->post("$path/update/$number", $data)->assertRedirectTo(site_url($path));
+        $this->assertSame('Updated', (new DocumentModel())->forType($type)->record(1, $number)['pic']);
+        $this->withSession($session)->post("$path/save", [])->assertRedirectTo(site_url("$path/create"));
+    }
+
+    public function testBusolMeetingReportLayouts(): void
+    {
+        $excel = new ExcelExport();
+        $path = tempnam(WRITEPATH, 'test');
+        try {
+            foreach ([true => 'PIC', false => 'Keterangan'] as $individual => $caption) {
+                file_put_contents($path, $excel->build([], 'itbusol', 'nr', (bool) $individual));
+                $sheet = IOFactory::load($path)->getActiveSheet();
+                $this->assertSame($caption, $sheet->getCell('G2')->getValue());
+            }
+        } finally {
+            unlink($path);
+        }
+    }
 }

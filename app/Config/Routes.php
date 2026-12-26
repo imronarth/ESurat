@@ -89,25 +89,24 @@ foreach (config('Documents')->prefixes as $prefix => $doc) {
     $routes->post("dokumen/$legacy", "Backup::download/$division/$type");
     $routes->post("clear/$legacy", "Clear::delete/$division/$type");
 
-    $controller = isset(\Config\Documents::WORKFLOWS[$type]) ? 'Documents' : ucfirst($prefix);
-    $routes->get("$prefix/index", $controller . '::index');
-    $routes->get($prefix, $controller . '::index');
+    $routes->get("$prefix/index", 'Documents::index');
+    $routes->get($prefix, 'Documents::index');
     foreach (['ajaxDataTables', 'ajaxDatatables', 'create', 'createbd', 'multiple', 'viewExcel'] as $action) {
-        $routes->get("$prefix/$action", $controller . '::' . $action);
+        $routes->get("$prefix/$action", 'Documents::' . $action);
     }
-    $routes->get("$prefix/template_excel", (isset(\Config\Documents::WORKFLOWS[$type]) ? 'Documents' : ucfirst($type) . '_smit') . '::template_excel');
+    $routes->get("$prefix/template_excel", 'Documents::template_excel');
     foreach (['save', 'savebd', 'save_multiple', 'excel'] as $action) {
-        $routes->post("$prefix/$action", $controller . '::' . $action);
+        $routes->post("$prefix/$action", 'Documents::' . $action);
     }
-    $routes->get("$prefix/edit/$number", $controller . '::edit/$1/$2/$3');
-    $routes->post("$prefix/update/$number", $controller . '::update/$1/$2/$3');
+    $routes->get("$prefix/edit/$number", 'Documents::edit/$1/$2/$3');
+    $routes->post("$prefix/update/$number", 'Documents::update/$1/$2/$3');
     foreach (['delete', 'deldoc'] as $action) {
         $routes->get("$prefix/$action/$number", "Confirm::document/$prefix/$action/" . '$1/$2/$3');
-        $routes->post("$prefix/$action/$number", $controller . '::' . $action . '/$1/$2/$3');
+        $routes->post("$prefix/$action/$number", 'Documents::' . $action . '/$1/$2/$3');
     }
     $routes->addRedirect("$prefix/edit", $prefix);
     $routes->addRedirect("$prefix/delete", $prefix);
-    $routes->get("$prefix/$number", $controller . '::detail/$1/$2/$3');
+    $routes->get("$prefix/$number", 'Documents::detail/$1/$2/$3');
 }
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {

@@ -91,13 +91,13 @@ and roll back the fixtures after each test. The SPK detail record is synthetic.
 ## Document refactor
 
 [The design](docs/superpowers/specs/2026-12-25-esurat-refactor-design.md)
-describes the rollout. The application currently uses the shared controller
-for Berita Acara in all three divisions. The other seven document types retain
-their controllers until the production numbering baseline is available.
+describes the rollout. All eight types use the same controller and shared views
+across the three divisions. Numbering and workbook tests use synthetic fixtures.
+Compare the results with anonymized production samples before deployment.
 
 - `app/Config/Documents.php` defines prefixes, organisation IDs, labels, tables,
   and folder mappings. `Routes.php` and `Filters.php` use the same registry.
-- `Documents`, `DocumentModel`, and `DocumentNumber` implement BA. Number
+- `Documents`, `DocumentModel`, and `DocumentNumber` handle all types. Number
   allocation locks the division row on MariaDB. Backdated inserts and any
   suffix changes share a transaction. The existing URLs still work.
 - `app/Validation` contains form rules. On failed validation, redirected forms
