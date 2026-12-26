@@ -52,37 +52,30 @@ You need Podman, `podman-compose`, and Nginx. The hostname setup requires `sudo`
 
 ## Run the test suite
 
-The test image includes PHPUnit and runs with PHP 7.4 and `CI_ENVIRONMENT=testing`.
-The `tests` connection uses a separate MariaDB account restricted to `newsurat_test`.
-A fresh database volume runs [the test database initializer](docker/db/02-test-db.sql)
-automatically. It reuses the application schema and reference data.
+The test profile runs PHP 7.4 and PHPUnit against a separate MariaDB 10.6
+service named `test-db`. It creates `newsurat_test` from
+[the application schema](docker/db/01-schema.sql) in memory. The health check
+logs in as the test user and queries the schema before the suite runs.
+Existing application volumes and MariaDB accounts are left untouched.
 
-Start MariaDB and wait for the health check to pass.
-
-```sh
-podman-compose up -d db
-podman-compose ps
-```
-
-If your local volume predates the test service and `newsurat_test` is absent,
-run this once. Keep the existing volume.
-
-```sh
-podman-compose exec db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" < /docker-entrypoint-initdb.d/02-test-db.sql'
-```
-
-Build and run the suite from the project root. Rebuild after changing code
-because the image contains a copy of the source.
+Run these commands from the project root. Rebuild after source changes.
 
 ```sh
 podman-compose --profile test build test
-podman-compose --profile test run --rm test
+podman-compose --profile test up -d --wait --wait-timeout 120 test-db
+podman-compose --profile test run --rm --no-deps test
 ```
+
+If startup fails, inspect `podman-compose --profile test logs test-db`.
+If the schema changes, stop the test database with
+`podman-compose --profile test stop test-db` and start it again to initialize
+a fresh schema. Stopping this service discards its temporary test data.
+Keep the application volume intact.
 
 To run only the document page checks, use the following command.
 
 ```sh
-podman-compose --profile test run --rm test vendor/bin/phpunit --no-coverage tests/feature/ESuratPagesTest.php
+podman-compose --profile test run --rm --no-deps test vendor/bin/phpunit --no-coverage tests/feature/ESuratPagesTest.php
 ```
 
 ESurat database tests seed accounts with `UsersSeeder` inside a transaction

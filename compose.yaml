@@ -25,9 +25,33 @@ services:
       target: test
     environment:
       CI_ENVIRONMENT: testing
+      ESURAT_TEST_DB_HOST: test-db
     depends_on:
-      db:
+      test-db:
         condition: service_healthy
+
+  test-db:
+    profiles: ["test"]
+    image: docker.io/library/mariadb:10.6
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: newsurat_test
+      MARIADB_USER: esurat_test
+      MARIADB_PASSWORD: esurat_test_local
+    tmpfs:
+      - /var/lib/mysql:size=512m
+    volumes:
+      - ./docker/db/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mariadb --protocol=tcp -h 127.0.0.1
+          -u "$$MARIADB_USER" -p"$$MARIADB_PASSWORD" "$$MARIADB_DATABASE"
+          -e 'SELECT 1 FROM surat LIMIT 1'
+      interval: 2s
+      timeout: 5s
+      retries: 45
 
   db:
     image: docker.io/library/mariadb:10.6
