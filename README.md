@@ -38,13 +38,16 @@ You need Podman, `podman-compose`, and Nginx. The hostname setup requires `sudo`
 
    The example assumes your Nginx config includes `servers/*.conf`. On a different setup, install [the site config](docker/nginx/esurat.local.conf) in a directory your Nginx already includes.
 
-4. Once the app and database are running, create the sample users. Run this once per fresh database.
+4. On a fresh volume, sign in at [http://esurat.local](http://esurat.local) with username `admin` and password `admin`. Change the password immediately before sharing the application. The schema creates this first administrator automatically.
 
-   ```sh
-   podman-compose exec app php spark db:seed UsersSeeder
-   ```
+### Existing database volumes
 
-   Open [http://esurat.local](http://esurat.local) and sign in with `admin1` as both the username and password. Change the sample passwords before sharing the app.
+MariaDB skips initialization on existing volumes. To add the initial administrator to an older local installation, run only the account insert from the project root. This leaves an existing `admin` account and its password unchanged.
+
+```sh
+sed -n '/^INSERT INTO users /,/;$/p' docker/db/01-schema.sql |
+  podman-compose exec -T db sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"'
+```
 
 ## Troubleshooting
 

@@ -74,6 +74,11 @@ CREATE TABLE sp3 (
   currency VARCHAR(20), created_at DATETIME
 );
 
+-- Initial local login. Change the password before sharing the application.
+INSERT INTO users (nama_user, username, password_user, hak_akses, foto, created_at)
+SELECT 'admin', 'admin', '$2y$12$O53nmzYHveVF0if1jmjhSOBwsYZN5a.4193TUG8eAje7Csqn7nE5q', 'Admin', 'user.png', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = 'admin');
+
 INSERT INTO bagan_org (id_bo, nama_bagan, kode_bagan) VALUES
   (1, 'Senior Manager IT', 'PHI53100'),
   (2, 'Manager IT Planning, Rel., Gov. & Security', 'PHI53110'),
