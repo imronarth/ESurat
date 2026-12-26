@@ -5,12 +5,11 @@ services:
       - "127.0.0.1:8080:80"
     environment:
       CI_ENVIRONMENT: production
-      app.baseURL: http://esurat.local/
-      database.default.hostname: db
-      database.default.database: newsurat
-      database.default.username: esurat
-      database.default.password: esurat_local
-      database.default.DBDriver: MySQLi
+      ESURAT_BASE_URL: http://esurat.local/
+      ESURAT_DB_HOST: db
+      ESURAT_DB_NAME: newsurat
+      ESURAT_DB_USER: esurat
+      ESURAT_DB_PASSWORD: esurat_local
     volumes:
       - documents:/var/www/html/public/doc
       - images:/var/www/html/public/template/dist/img
@@ -32,6 +31,8 @@ services:
 
   db:
     image: docker.io/library/mariadb:10.6
+    ports:
+      - "127.0.0.1:3307:3306"
     environment:
       MARIADB_DATABASE: newsurat
       MARIADB_USER: esurat

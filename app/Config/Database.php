@@ -80,6 +80,11 @@ class Database extends Config
     {
         parent::__construct();
 
+        $this->default['hostname'] = env('ESURAT_DB_HOST', $this->default['hostname']);
+        $this->default['database'] = env('ESURAT_DB_NAME', $this->default['database']);
+        $this->default['username'] = env('ESURAT_DB_USER', $this->default['username']);
+        $this->default['password'] = env('ESURAT_DB_PASSWORD', $this->default['password']);
+
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that
         // we don't overwrite live data on accident.

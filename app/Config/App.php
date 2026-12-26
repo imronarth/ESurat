@@ -461,4 +461,11 @@ class App extends BaseConfig
      * @var bool
      */
     public $CSPEnabled = false;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->baseURL = env('ESURAT_BASE_URL', $this->baseURL);
+    }
 }
