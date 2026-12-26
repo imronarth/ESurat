@@ -2,59 +2,51 @@
 
 namespace Config;
 
-use CodeIgniter\Config\BaseConfig;
+use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\CSRF;
 use CodeIgniter\Filters\DebugToolbar;
+use CodeIgniter\Filters\ForceHTTPS;
 use CodeIgniter\Filters\Honeypot;
-use \App\Filters\LoginFilter;
-use \App\Filters\UserFilter;
+use CodeIgniter\Filters\PageCache;
+use CodeIgniter\Filters\PerformanceMetrics;
+use App\Filters\LoginFilter;
+use App\Filters\UserFilter;
 
-
-class Filters extends BaseConfig
+class Filters extends BaseFilters
 {
-    /**
-     * Configures aliases for Filter classes to
-     * make reading things nicer and simpler.
-     *
-     * @var array
-     */
-    public $aliases = [
-        'csrf'     => CSRF::class,
-        'toolbar'  => DebugToolbar::class,
-        'honeypot' => Honeypot::class,
-        'isLoggedIn' => LoginFilter::class,
-        'UserFilter' => UserFilter::class,
+    public array $aliases = [
+        'csrf'        => CSRF::class,
+        'toolbar'     => DebugToolbar::class,
+        'honeypot'    => Honeypot::class,
+        'forcehttps'  => ForceHTTPS::class,
+        'pagecache'   => PageCache::class,
+        'performance' => PerformanceMetrics::class,
+        'isLoggedIn'  => LoginFilter::class,
+        'UserFilter'  => UserFilter::class,
     ];
 
-    /**
-     * List of filter aliases that are always
-     * applied before and after every request.
-     *
-     * @var array
-     */
-    public $globals = [
+    public array $required = [
         'before' => [
-            // 'honeypot',
-            'csrf',
+            'forcehttps',
+            'pagecache',
         ],
         'after' => [
+            'pagecache',
+            'performance',
             'toolbar',
-            // 'honeypot',
         ],
     ];
 
-    /**
-     * List of filter aliases that works on a
-     * particular HTTP method (GET, POST, etc.).
-     *
-     * Example:
-     * 'post' => ['csrf', 'throttle']
-     *
-     * @var array
-     */
-    public $methods = [];
+    public array $globals = [
+        'before' => [
+            'csrf',
+        ],
+        'after' => [],
+    ];
 
-    public $filters = [];
+    public array $methods = [];
+
+    public array $filters = [];
 
     public function __construct()
     {

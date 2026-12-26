@@ -31,7 +31,7 @@ abstract class SessionTestCase extends CIUnitTestCase
      */
     protected function mockSession()
     {
-        $config        = config('App');
+        $config        = config('Session');
         $this->session = new MockSession(new ArrayHandler($config, '0.0.0.0'), $config);
         \Config\Services::injectMock('session', $this->session);
     }

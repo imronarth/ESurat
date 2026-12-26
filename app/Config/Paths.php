@@ -82,4 +82,11 @@ class Paths
      * @var string
      */
     public $viewDirectory = __DIR__ . '/../Views';
+
+    /**
+     * ---------------------------------------------------------------
+     * ENVIRONMENT DIRECTORY NAME
+     * ---------------------------------------------------------------
+     */
+    public $envDirectory = __DIR__ . '/../../';
 }

@@ -2,7 +2,9 @@
 
 ESurat is a web app for numbering and managing office documents. It covers meeting minutes, work orders, project charters, agreements, and payment requests. Users can attach files, import and export spreadsheets, and view document counts by department on the dashboard.
 
-The app uses CodeIgniter 4 with PHP 7.4 and Apache inside a Podman container. MariaDB stores the records. Host Nginx forwards requests from `http://esurat.local` to the app.
+The app uses CodeIgniter 4.7 with PHP 8.5 and Apache inside a Podman container.
+MariaDB stores the records. Host Nginx forwards requests from
+`http://esurat.local` to the app.
 
 ## Install on Linux
 
@@ -52,7 +54,7 @@ You need Podman, `podman-compose`, and Nginx. The hostname setup requires `sudo`
 
 ## Run the test suite
 
-The test profile runs PHP 7.4 and PHPUnit against a separate MariaDB 10.6
+The test profile runs PHP 8.5 and PHPUnit 10.5 against a separate MariaDB 10.6
 service named `test-db`. It creates `newsurat_test` from
 [the application schema](docker/db/01-schema.sql) in memory. The health check
 logs in as the test user and queries the schema before the suite runs.
