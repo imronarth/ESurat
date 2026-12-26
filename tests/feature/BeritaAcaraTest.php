@@ -65,7 +65,7 @@ final class BeritaAcaraTest extends ESuratTestCase
             'created_at' => '2026-01-05 11:00:00',
         ]);
         $result = $this->withSession($this->account('user1'))->get('ba_itprgs/ajaxDataTables', [
-            'draw' => 1, 'columns' => [], 'start' => 0, 'length' => 10, 'tanggal' => '2026',
+            'draw' => '1', 'columns' => [], 'start' => '0', 'length' => '10', 'tanggal' => '2026',
             'search' => ['value' => 'Kontrak'],
         ]);
         $result->assertStatus(200);

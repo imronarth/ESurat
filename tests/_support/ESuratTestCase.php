@@ -5,10 +5,12 @@ namespace Tests\Support;
 use App\Database\Seeds\UsersSeeder;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use CodeIgniter\Test\FeatureTestTrait;
 
 abstract class ESuratTestCase extends CIUnitTestCase
 {
     use DatabaseTestTrait;
+    use FeatureTestTrait;
 
     // Docker initializes the schema. Roll back fixtures after each test.
     protected $migrate = false;
@@ -16,9 +18,10 @@ abstract class ESuratTestCase extends CIUnitTestCase
 
     protected function setUp(): void
     {
-        // CI 4.1 shares the previous request's router between feature tests.
+        // Reset shared services between feature tests.
         $this->resetServices();
         parent::setUp();
+        $this->withHeaders(['X-CSRF-TOKEN' => csrf_hash()]);
         $this->assertSame('newsurat_test', $this->db->getDatabase());
         $this->db->transBegin();
         $this->seed(UsersSeeder::class);

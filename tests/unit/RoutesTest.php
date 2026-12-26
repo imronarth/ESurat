@@ -11,8 +11,8 @@ final class RoutesTest extends CIUnitTestCase
         require APPPATH . 'Config/Routes.php';
         $this->assertFalse($routes->shouldAutoRoute());
         $this->assertContains('csrf', config('Filters')->globals['before']);
-        $get = $routes->getRoutes('get');
-        $post = $routes->getRoutes('post');
+        $get = $routes->getRoutes('GET');
+        $post = $routes->getRoutes('POST');
         foreach (array_merge(array_values($get), array_values($post)) as $handler) {
             if (!is_string($handler) || strpos($handler, '::') === false) {
                 continue;
@@ -39,13 +39,22 @@ final class RoutesTest extends CIUnitTestCase
 
     public function testPostWithoutTokenIsRejected(): void
     {
-        $old = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $request = new \CodeIgniter\HTTP\IncomingRequest(
+            config('App'),
+            new \CodeIgniter\HTTP\URI('http://localhost/login'),
+            '',
+            new \CodeIgniter\HTTP\UserAgent()
+        );
+        $request->setMethod('POST');
+
+        $oldPost = $_POST;
+        $_POST   = [];
+
         try {
             $this->expectException(\CodeIgniter\Security\Exceptions\SecurityException::class);
-            service('security')->verify(service('request'));
+            service('security')->verify($request);
         } finally {
-            $_SERVER['REQUEST_METHOD'] = $old;
+            $_POST = $oldPost;
         }
     }
 }
