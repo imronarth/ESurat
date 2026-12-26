@@ -86,6 +86,18 @@ final class BeritaAcaraTest extends ESuratTestCase
         $this->seeInDatabase('berita_acara', ['perihal' => 'Updated', 'dokumen' => 'keep.pdf']);
     }
 
+    public function testRegularSaveRejectsEarlierDate(): void
+    {
+        $this->db->table('berita_acara')->insert([
+            'No_Surat' => '001/PHI53100/2026-S0', 'pihakpertama' => 1,
+            'id_surat' => 1, 'id_jns_srt' => 1, 'tanggal' => '2026-01-03',
+        ]);
+        $this->withSession($this->account('user1'))->post('ba_smit/save', [
+            'tanggal' => '2026-01-02', 'pihakkedua' => 'X', 'perihal' => 'Y', 'pic' => 'Z',
+        ])->assertSessionHas('error', 'Terdapat Tanggal Yang Backdate');
+        $this->assertSame(1, $this->db->table('berita_acara')->countAllResults());
+    }
+
     public function testDuplicateGuard(): void
     {
         $this->db->table('berita_acara')->insert([

@@ -132,6 +132,9 @@ final class DocumentNumber
             $kind = $this->db->table('jenis_surat')->getWhere(['id_jns_srt' => $this->kindId])->getRow()->kode_jenis;
             if (!$backdate) {
                 $this->queueGuard();
+                // Recheck the form and import minimum after acquiring the division lock.
+                $minimum = $this->db->table($this->table)->where($this->column, $this->division)
+                    ->selectMax('tanggal', 'latest')->get()->getRow()->latest;
             }
             $numbers = [];
             $created = date('Y-m-d H:i:s');
@@ -142,6 +145,10 @@ final class DocumentNumber
                 if ($backdate) {
                     [$number, $created] = $this->backdate($date, $last ?? []);
                 } else {
+                    if ($minimum && $date < $minimum) {
+                        throw new \DomainException('Terdapat Tanggal Yang Backdate');
+                    }
+                    $minimum = $date;
                     $number = self::next($last[$this->key] ?? null, $code, $org['kode_bagan'], substr($date, 0, 4), $kind);
                 }
                 if ($this->db->table($this->table)->where($this->key, $number)->countAllResults()) {
