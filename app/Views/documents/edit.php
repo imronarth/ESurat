@@ -11,7 +11,7 @@
                     <p class="help-block"><b>Input dengan tanda <span style="color: red;">*</span> wajib diisi</b></p>
                 </div>
                 <!-- form start -->
-                <form action="<?= site_url($prefix . '/update/' . $berita['no_surat']); ?>" method="POST" enctype="multipart/form-data" class="form-horizontal">
+                <form action="<?= site_url($prefix . '/update/' . $berita[$key]); ?>" method="POST" enctype="multipart/form-data" class="form-horizontal">
                     <?= csrf_field(); ?>
                     <!-- input text -->
                     <div class="box-body">
@@ -20,12 +20,12 @@
                             <input type="hidden" class="form-control" id="custom" name="custom" value="<?= old('tanggal'); ?>">
                         </div>
                         <!-- no surat -->
-                        <div class="form-group <?= ($validation->hasError('no_surat')) ? 'has-error' : ''; ?>">
-                            <label for="no_surat" class="col-sm-2 col-form-label">No Surat<span style="color: red;">*</span></label>
+                        <div class="form-group <?= ($validation->hasError($key)) ? 'has-error' : ''; ?>">
+                            <label for="<?= esc($key) ?>" class="col-sm-2 col-form-label">No Surat<span style="color: red;">*</span></label>
                             <div class="col-sm-10">
-                                <input maxlength="40" type="text" class="form-control" id="no_surat" name="no_surat" value="<?= old('no_surat', esc($berita['no_surat'] ?? '')); ?>">
+                                <input maxlength="40" type="text" class="form-control" id="<?= esc($key) ?>" name="<?= esc($key) ?>" value="<?= old($key, esc($berita[$key] ?? '')); ?>">
                                 <div class="invalid-feedback help-block">
-                                    <?= $validation->getError('no_surat'); ?>
+                                    <?= $validation->getError($key); ?>
                                 </div>
                             </div>
                         </div>
@@ -40,6 +40,9 @@
                                 </div>
                             </div>
                         </div>
+                        <?php if ($type === 'sp') : ?>
+                            <?= view('documents/payment') ?>
+                        <?php else : ?>
                         <?= field_text('pihakpertama', ['label' => $senderLabel, 'readonly' => 'readonly',
                             'value' => $berita[$sender] ?? $namapihak1['nama_bagan'] ?? '']) ?>
                         <?= field_text($recipient, ['label' => $recipientLabel, 'maxlength' => 50, 'required' => true,
@@ -56,6 +59,7 @@
                         </div>
                         <?php if ($type === 'spk') : ?>
                             <?= view('documents/amount') ?>
+                        <?php endif ?>
                         <?php endif ?>
                         <!-- PIC -->
                         <div class="form-group <?= ($validation->hasError('pic')) ? 'has-error' : ''; ?>">

@@ -36,6 +36,9 @@ class Documents extends BaseController
         $this->type = $doc['type'];
         $this->label = Registry::TYPES[$this->type][0];
         $this->recipient = in_array($this->type, ['nr', 'spk'], true) ? 'ditujukan' : 'pihakkedua';
+        if ($this->type === 'sp') {
+            $this->key = 'no_sp3';
+        }
         $this->model = (new DocumentModel())->forType($this->type);
     }
 
@@ -43,6 +46,7 @@ class Documents extends BaseController
     {
         $name = Registry::DIVISIONS[$this->division];
         return view('layout/v_wrapper', $data + [
+            'key' => strtolower($this->key), 'columns' => Registry::columns($this->type),
             'type' => $this->type, 'label' => $this->label, 'recipient' => $this->recipient,
             'sender' => ['nr' => 'setuju_nama', 'spk' => 'menyetujui'][$this->type] ?? 'pihak_nama',
             'senderLabel' => in_array($this->type, ['nr', 'spk'], true) ? 'Menyetujui' : 'Pihak Pertama',
@@ -69,6 +73,7 @@ class Documents extends BaseController
         $last = $this->model->limitDate($this->id, 'DESC');
         return $this->page('create', 'Tambah ' . $this->label . ($backdate ? ' Back Date' : ''), [
             'backdate' => $backdate,
+            'payee' => $this->type === 'sp' ? $this->db->table('bagan_org')->getWhere(['id_bo' => 4])->getRowArray() : null,
             'namapihak1' => $this->db->table('bagan_org')->getWhere(['id_bo' => $this->id])->getRowArray(),
             'ket' => $this->people(),
             'min_date' => $backdate ? $this->model->limitDate($this->id, 'ASC') : $last,
@@ -104,6 +109,17 @@ class Documents extends BaseController
 
     private function fields(): array
     {
+        if ($this->type === 'sp') {
+            $data = $this->request->getPost(['tanggal', 'gl_account', 'po', 'sa', 'cost_ctr', 'no_kontrak',
+                'inf_byr', 'pic', 'lampiran', 'keterangan']);
+            $currency = $this->request->getPost('currency_jumlah');
+            return $data + [
+                'user_sp3' => $this->request->getPost('user'),
+                'hc_give' => $this->request->getPost('hc_give') ?: null,
+                'tot_sp3' => str_replace('.', '', $this->request->getPost('jumlah')),
+                'currency' => ['1' => 'IDR', '2' => 'USD'][$currency] ?? $currency,
+            ];
+        }
         $data = $this->request->getPost(['tanggal', $this->recipient, 'perihal', 'pic', 'lampiran', 'keterangan']);
         if ($this->type === 'spk') {
             $data['nominal'] = str_replace('.', '', $this->request->getPost('jumlah'));
@@ -171,7 +187,7 @@ class Documents extends BaseController
     public function detail($a, $b, $c)
     {
         $number = "$a/$b/$c";
-        return $this->page('detail', in_array($this->type, ['nr', 'spk'], true) ? "Detail $number" : "Detail $this->label $number", [
+        return $this->page('detail', in_array($this->type, ['nr', 'spk'], true) ? "Detail $number" : ($this->type === 'sp' ? "Detail SP3 $number" : "Detail $this->label $number"), [
             'berita' => [$this->model->record($this->id, $number)],
         ]);
     }
@@ -187,7 +203,7 @@ class Documents extends BaseController
     {
         $number = "$a/$b/$c";
         $old = $this->model->record($this->id, $number);
-        $new = $this->request->getPost('no_surat');
+        $new = $this->request->getPost(strtolower($this->key));
         $rules = $new === $number ? DocumentRequest::update($this->type) : DocumentRequest::renumber($this->type);
         if (!$this->validateForm($rules)) {
             return redirect()->to("$this->prefix/edit/$number")->withInput();
@@ -257,7 +273,7 @@ class Documents extends BaseController
     public function viewExcel()
     {
         $suffix = $this->division === 'itbusol' ? ($this->type === 'ba' ? '' : ' ' . $this->busolTitle()) : ' ' . Registry::DIVISIONS[$this->division];
-        return $this->page('export', 'Download Excel ' . $this->label . (in_array($this->type, ['nr', 'spk'], true) ? '' : $suffix));
+        return $this->page('export', 'Download Excel ' . $this->label . (in_array($this->type, ['nr', 'spk', 'sp'], true) ? '' : $suffix));
     }
 
     public function excel()
@@ -296,13 +312,15 @@ class Documents extends BaseController
                 if (!empty($request->tanggal))
                     $builder->like('tanggal', $request->tanggal);
             });
-        foreach (['No_Surat', 'Tanggal', 'pic', 'Perihal', 'created_at',
-            ['nr' => 'setuju_nama', 'spk' => 'Menyetujui'][$this->type] ?? 'pihak_nama', $this->recipient === 'ditujukan' ? 'Ditujukan' : 'PihakKedua'] as $field) {
+        foreach (array_merge(array_keys(Registry::columns($this->type)), ['created_at']) as $field) {
             $table->edit($field, static function ($row) use ($field) {
                 $value = $row->{$field} ?? '';
-                if ($value && in_array($field, ['Tanggal', 'created_at'], true)) {
+                if ($value && in_array($field, ['Tanggal', 'tanggal', 'hc_give', 'created_at'], true)) {
                     $date = Time::parse($value);
-                    $value = $field === 'Tanggal' ? $date->toLocalizedString('dd MMMM yyyy') : $date->format('d-m-Y | H:i');
+                    $value = $field !== 'created_at' ? $date->toLocalizedString('dd MMMM yyyy') : $date->format('d-m-Y | H:i');
+                }
+                if ($field === 'tot_sp3') {
+                    $value = $row->currency . ' ' . number_format((float) $value, 0, ',', '.');
                 }
                 $text = esc((string) $value);
                 if ($row->keterangan === 'Nomor Batal Digunakan') {

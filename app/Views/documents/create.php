@@ -10,7 +10,9 @@
                     <h3 class="box-title"><b>Form <?= esc($title) ?></b></h3>
                     <p class="help-block"><b>Input dengan tanda <span style="color: red;">*</span> wajib diisi</b></p>
                 </div>
-                <!-- form start -->
+                <?php if ($type === 'sp' && (!$payee || !$namapihak1)) : ?>
+                    <div class="alert alert-warning">Bagan organisasi pengirim atau penerima SP3 belum tersedia. Hubungi administrator.</div>
+                <?php else : ?>
                 <?= field_open($prefix . ($backdate ? '/savebd' : '/save'), ['files' => true]) ?>
                     <div class="box-body">
                         <!-- input hidden -->
@@ -21,6 +23,9 @@
                             'label' => 'Tanggal', 'required' => true,
                             'min' => $min_date['Tanggal'] ?? '', 'max' => $max_date,
                         ]) ?>
+                        <?php if ($type === 'sp') : ?>
+                            <?= view('documents/payment') ?>
+                        <?php else : ?>
                         <?= field_text('pihakpertama', ['label' => $senderLabel, 'readonly' => 'readonly',
                             'value' => $berita[$sender] ?? $namapihak1['nama_bagan'] ?? '']) ?>
                         <?= field_text($recipient, ['label' => $recipientLabel, 'maxlength' => 50, 'required' => true,
@@ -29,6 +34,7 @@
                         <?= field_text('perihal', ['label' => 'Perihal', 'maxlength' => 300, 'required' => true]) ?>
                         <?php if ($type === 'spk') : ?>
                             <?= view('documents/amount') ?>
+                        <?php endif ?>
                         <?php endif ?>
                         <!-- PIC -->
                         <div class="form-group <?= ($validation->hasError('pic')) ? 'has-error' : ''; ?>">
@@ -84,6 +90,7 @@
                         </div>
                     </div>
                 </form>
+                <?php endif ?>
             </div>
             <!-- /.box -->
         </div>

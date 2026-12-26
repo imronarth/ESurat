@@ -25,6 +25,7 @@ final class Documents
 
     // Only types with a verified shared workflow are routed to Documents.
     public const WORKFLOWS = [
+        'sp' => [3, 'TemplateSP3.xlsx'],
         'fpsti' => [8, 'TemplateFPSTI.xlsx'],
         'pks' => [7, 'TemplatePerjanjianKerjasama.xlsx'],
         'pc' => [6, 'TemplateProjectCharter.xlsx'],
@@ -33,6 +34,23 @@ final class Documents
         'spk' => [4, 'TemplateSPK.xlsx'],
         'nr' => [2, 'TemplateNotulenRapat.xlsx'],
     ];
+
+    public static function columns(string $type): array
+    {
+        if ($type === 'sp') {
+            return [
+                'no_sp3' => 'No SP3', 'tanggal' => 'Tanggal', 'inf_byr' => 'Untuk Pembayaran',
+                'user_sp3' => 'Vendor', 'tot_sp3' => 'Jumlah', 'sa' => 'SA', 'dari' => 'Dari',
+                'ditujukan' => 'Ditujukan', 'lampiran' => 'Lampiran', 'hc_give' => 'Hardcopy Diserahkan',
+                'keterangan' => 'Keterangan', 'pic' => 'PIC',
+            ];
+        }
+        $parties = [
+            'nr' => ['setuju_nama' => 'Menyetujui', 'Ditujukan' => 'Ditujukan'],
+            'spk' => ['Menyetujui' => 'Menyetujui', 'Ditujukan' => 'Ditujukan'],
+        ][$type] ?? ['pihak_nama' => 'Pihak Pertama', 'PihakKedua' => 'Pihak Kedua'];
+        return ['No_Surat' => 'No Surat', 'Tanggal' => 'Tanggal'] + $parties + ['Perihal' => 'Perihal', 'pic' => 'PIC'];
+    }
 
     public $prefixes = [];
 

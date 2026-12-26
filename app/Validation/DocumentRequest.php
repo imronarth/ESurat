@@ -44,9 +44,17 @@ final class DocumentRequest
             unset($rules['pihakkedua']);
             $rules['ditujukan'] = ['rules' => 'required', 'errors' => ['required' => 'Ditujukan Harus Diisi']];
         }
-        if ($type === 'spk') {
+        if ($type === 'spk' || $type === 'sp') {
             $rules['jumlah'] = ['rules' => 'required|regex_match[/^[0-9]+(?:\.[0-9]{3})*$/]', 'errors' => ['required' => 'Nominal Harus Diisi']];
             $rules['currency_jumlah'] = ['rules' => 'required|in_list[IDR,USD]'];
+        }
+        if ($type === 'sp') {
+            unset($rules['pihakkedua'], $rules['perihal']);
+            foreach (['inf_byr', 'user', 'gl_account', 'sa', 'cost_ctr'] as $field) {
+                $rules[$field] = 'required';
+            }
+            $rules['hc_give'] = 'permit_empty|valid_date[Y-m-d]';
+            $rules['currency_jumlah'] = 'required|in_list[1,2,IDR,USD]';
         }
         return $rules;
     }
@@ -71,7 +79,7 @@ final class DocumentRequest
 
     public static function update(string $type = 'ba'): array
     {
-        return ['no_surat' => [
+        return [($type === 'sp' ? 'no_sp3' : 'no_surat') => [
             'rules' => 'required',
             'errors' => ['required' => 'No Surat Harus Diisi'],
         ]] + self::create($type);
@@ -81,8 +89,9 @@ final class DocumentRequest
     {
         $table = \Config\Documents::TYPES[$type][1];
         $rules = self::update($type);
-        $rules['no_surat']['rules'] .= "|is_unique[$table.No_Surat]";
-        $rules['no_surat']['errors']['is_unique'] = 'No Surat Sudah Ada';
+        $key = $type === 'sp' ? 'no_sp3' : 'no_surat';
+        $rules[$key]['rules'] .= "|is_unique[$table.$key]";
+        $rules[$key]['errors']['is_unique'] = 'No Surat Sudah Ada';
         return $rules;
     }
 

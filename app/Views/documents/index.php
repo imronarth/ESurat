@@ -43,13 +43,10 @@
                     <table class="table table-striped table-bordered" id="berita" style="width: 100%;">
                         <thead>
                             <tr class="table-primary">
-                                <th scope="col" style="width: 134px;">No Surat</th>
-                                <th scope="col" style="width: 100px;">Tanggal</th>
-                                <th scope="col" style="width: 150px;"><?= esc($senderLabel) ?></th>
-                                    <th scope="col"><?= esc($recipientLabel) ?></th>
-                                    <th scope="col">Perihal</th>
-                                    <th scope="col" style="width: 120px;">PIC</th>
-                                    <th style="width: 130px;background-color: #FFAC1C;">Aksi</th>
+                                <?php foreach ($columns as $caption) : ?>
+                                    <th scope="col"><?= esc($caption) ?></th>
+                                <?php endforeach ?>
+                                <th style="width: 130px;background-color: #FFAC1C;">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -85,29 +82,11 @@
                     d.tanggal = $('#years-select').val();
                 }
             },
-            columns: [{
-                    data: 'No_Surat'
-                },
-                {
-                    data: 'Tanggal'
-                },
-                {
-                    data: <?= json_encode($type === 'spk' ? 'Menyetujui' : $sender) ?>
-                },
-                {
-                    data: <?= json_encode($recipient === 'ditujukan' ? 'Ditujukan' : 'PihakKedua') ?>,
-                },
-                {
-                    data: 'Perihal',
-                },
-                {
-                    data: 'pic',
-                },
-                {
-                    data: 'action',
-                    orderable: false,
-                    searchable: false,
-                },
+            columns: [
+                <?php foreach ($columns as $field => $caption) : ?>
+                    {data: <?= json_encode($field) ?>},
+                <?php endforeach ?>
+                {data: 'action', orderable: false, searchable: false}
             ]
         });
         $('#years-select').change(function(event) {

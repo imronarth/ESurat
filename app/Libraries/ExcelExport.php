@@ -173,6 +173,9 @@ final class ExcelExport
         if ($type === 'spk' && $division === 'itbusol') {
             $name = 'Data SPK Manager IT Busol.xlsx';
         }
+        if ($type === 'sp' && $division === 'smit') {
+            return $name;
+        }
         return $all ? 'Data All ' . substr($name, 5) : $name;
     }
 
@@ -280,6 +283,12 @@ final class ExcelExport
             $headers[] = 'Nominal mandatory';
         }
         $headers = array_merge($headers, ['PIC mandatory', 'Lampiran', 'Keterangan']);
+        if ($type === 'sp') {
+            $headers = ['Tanggal(dd/mm/yyyy) mandatory', 'GL Account mandatory', 'PO', 'SA mandatory',
+                'Cost Center mandatory', 'No Kontrak', 'Untuk Pembayaran mandatory', 'Vendor mandatory',
+                'Jumlah Pembayaran(Angka) mandatory', 'Lampiran', 'Hardcopy Diserahkan', 'PIC mandatory', 'Keterangan'];
+            $sheet->getStyle('K')->getNumberFormat()->setFormatCode(self::DATE);
+        }
         $end = chr(64 + count($headers));
         $sheet->fromArray($headers, null, 'A1');
         $sheet->setCellValue(chr(65 + array_search('PIC mandatory', $headers, true)) . '2', $person);

@@ -22,6 +22,12 @@ final class DocumentNumber
         $this->division = $division;
         [, $this->table, $this->column] = Documents::TYPES[$type];
         $this->documentId = Documents::WORKFLOWS[$type][0];
+        if ($type === 'sp') {
+            $this->key = 'no_sp3';
+            $this->kindId = 2;
+            $this->name = 'dari_nama';
+            return;
+        }
         $this->name = ['nr' => 'setuju_nama', 'spk' => 'Menyetujui'][$type] ?? 'pihak_nama';
     }
 
@@ -114,6 +120,14 @@ final class DocumentNumber
             // Serialise allocation for this division until the insert commits.
             $lock = $this->db->DBDriver === 'MySQLi' ? ' FOR UPDATE' : '';
             $org = $this->db->query('SELECT * FROM bagan_org WHERE id_bo = ?' . $lock, [$this->division])->getRowArray();
+            $parties = [];
+            if ($this->key === 'no_sp3') {
+                $recipient = $this->db->table('bagan_org')->getWhere(['id_bo' => 4])->getRowArray();
+                if (!$org || !$recipient) {
+                    throw new \DomainException('Bagan organisasi pengirim atau penerima SP3 belum tersedia');
+                }
+                $parties = ['ditujukan' => 4, 'ditujukan_nama' => $recipient['nama_bagan']];
+            }
             $code = $this->db->table('surat')->getWhere(['id_surat' => $this->documentId])->getRow()->kode_surat;
             $kind = $this->db->table('jenis_surat')->getWhere(['id_jns_srt' => $this->kindId])->getRow()->kode_jenis;
             if (!$backdate) {
@@ -137,7 +151,7 @@ final class DocumentNumber
                     $this->key => $number, 'id_surat' => $this->documentId, 'id_jns_srt' => $this->kindId,
                     $this->column => $this->division, $this->name => $org['nama_bagan'],
                     'created_at' => $created,
-                ] + $row;
+                ] + $parties + $row;
                 if (!$this->db->table($this->table)->insert($record)) {
                     throw new \RuntimeException('Penyimpanan gagal');
                 }

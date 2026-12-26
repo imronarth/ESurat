@@ -20,6 +20,7 @@ final class DocumentModel extends Model
     public function forType(string $type): self
     {
         $this->type = $type;
+        $this->primaryKey = $type === 'sp' ? 'no_sp3' : 'No_Surat';
         [, $this->table, $this->column] = Documents::TYPES[$type];
         return $this;
     }
@@ -31,6 +32,10 @@ final class DocumentModel extends Model
 
     public function listing(int $id)
     {
+        if ($this->type === 'sp') {
+            return $this->division($id)->select('no_sp3, tanggal, inf_byr, user_sp3, tot_sp3, sa,
+                dari_nama AS dari, ditujukan_nama AS ditujukan, lampiran, hc_give, keterangan, pic, currency, dokumen, created_at');
+        }
         $parties = [
             'nr' => 'setuju_nama, ditujukan AS Ditujukan',
             'spk' => 'Menyetujui, Ditujukan',
